@@ -43,7 +43,11 @@ function Composer({
   const submit = async (e) => {
     e.preventDefault();
     if (busy || !draft.trim()) return;
-    let ok = await send({ text: draft.trim(), workflow, ...(kind === "research" ? {...opts, research: true} : {}) });
+    let ok = await send({
+      text: draft.trim(),
+      workflow,
+      ...(kind === "research" ? { ...opts, research: true } : {}),
+    });
     if (ok) {
       setDraft("");
       set({ fault: "none" });
@@ -66,7 +70,11 @@ function Composer({
           rows="2"
           maxLength={kind === "research" ? 900 : 8000}
           aria-label="Message"
-          placeholder={kind === "research" ? "Ask about workplace policies or preferences…" : "Ask anything, or tell Recall what to remember…"}
+          placeholder={
+            kind === "research"
+              ? "Ask about workplace policies or preferences…"
+              : "Ask anything, or tell Recall what to remember…"
+          }
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -75,33 +83,44 @@ function Composer({
           }}
         />
         <div className="row">
-          {account && <select className="kind-select" aria-label="Chat mode" value={kind} onChange={(e) => setChatKind(e.target.value)}>
-            <option value="conversation">General chat</option>
-            <option value="research">Verified research</option>
-          </select>}
-          {kind === "research" && <><div className="workflow">
-            {workflow === "general" ? <Globe2 /> : <BriefcaseBusiness />}
+          {account && (
             <select
-              aria-label="Workflow"
-              value={workflow}
-              onChange={(e) => setWorkflow(e.target.value)}
+              className="kind-select"
+              aria-label="Chat mode"
+              value={kind}
+              onChange={(e) => setChatKind(e.target.value)}
             >
-              {Object.entries(workflows).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
+              <option value="conversation">General chat</option>
+              <option value="research">Verified research</option>
             </select>
-            <ChevronDown />
-          </div>
-          <Icon
-            type="button"
-            title="Run settings"
-            extra={active ? "active" : ""}
-            onClick={() => show(true)}
-          >
-            <SlidersHorizontal />
-          </Icon></>}
+          )}
+          {kind === "research" && (
+            <>
+              <div className="workflow">
+                {workflow === "general" ? <Globe2 /> : <BriefcaseBusiness />}
+                <select
+                  aria-label="Workflow"
+                  value={workflow}
+                  onChange={(e) => setWorkflow(e.target.value)}
+                >
+                  {Object.entries(workflows).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </div>
+              <Icon
+                type="button"
+                title="Run settings"
+                extra={active ? "active" : ""}
+                onClick={() => show(true)}
+              >
+                <SlidersHorizontal />
+              </Icon>
+            </>
+          )}
           <button
             className="primary send"
             aria-label="Send message"
@@ -113,7 +132,9 @@ function Composer({
       </form>
       <div className="hint row">
         <CalendarDays />
-        {kind === "research" ? "Workspace date · " + date(clock) : "General model responses are not evidence-verified."}
+        {kind === "research"
+          ? "Workspace date · " + date(clock)
+          : "General model responses are not evidence-verified."}
         <span>Enter to send · Shift + Enter for a new line</span>
       </div>
       {settings && (
@@ -186,10 +207,45 @@ function Chat({
           {!messages.length && !busy && (
             <div className="welcome">
               <img alt="" src="/mark.svg" />
-              <h1>{home.account ? "Hello, " + home.name.split(" ")[0] + "." : "What would you like to check?"}</h1>
-              <p>{kind === "research" ? "Explore a policy, verify evidence, or set a preference." : "What would you like to work on today?"}</p>
-              {kind === "conversation" && home.account && !home.provider && <button className="border" onClick={connectModel}>Connect Gemini or OpenAI</button>}
-              {kind === "research" ? <Suggestions pick={prepareExample} /> : <div className="welcome-actions"><button className="border" onClick={() => setDraft("Help me plan my day.")}>Plan my day</button><button className="border" onClick={() => setDraft("Explain a topic in simple terms.")}>Explore an idea</button><button className="border" onClick={() => setChatKind("research")}>Explore verified research</button></div>}
+              <h1>
+                {home.account
+                  ? "Hello, " + home.name.split(" ")[0] + "."
+                  : "What would you like to check?"}
+              </h1>
+              <p>
+                {kind === "research"
+                  ? "Explore a policy, verify evidence, or set a preference."
+                  : "What would you like to work on today?"}
+              </p>
+              {kind === "conversation" && home.account && !home.provider && (
+                <button className="border" onClick={connectModel}>
+                  Connect Gemini or OpenAI
+                </button>
+              )}
+              {kind === "research" ? (
+                <Suggestions pick={prepareExample} />
+              ) : (
+                <div className="welcome-actions">
+                  <button
+                    className="border"
+                    onClick={() => setDraft("Help me plan my day.")}
+                  >
+                    Plan my day
+                  </button>
+                  <button
+                    className="border"
+                    onClick={() => setDraft("Explain a topic in simple terms.")}
+                  >
+                    Explore an idea
+                  </button>
+                  <button
+                    className="border"
+                    onClick={() => setChatKind("research")}
+                  >
+                    Explore verified research
+                  </button>
+                </div>
+              )}
             </div>
           )}
           {messages.map((m, i) => {
@@ -348,7 +404,9 @@ function Chat({
           setDraft,
           workflow,
           setWorkflow,
-          kind, setChatKind, account: home.account,
+          kind,
+          setChatKind,
+          account: home.account,
         }}
       />
     </div>

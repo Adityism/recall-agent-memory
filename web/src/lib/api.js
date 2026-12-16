@@ -9,9 +9,17 @@ async function api(path, data, method = data ? "POST" : "GET") {
   const r = await fetch("/api/" + path, {
     method,
     headers: {
-      "Content-Type": "application/json", "X-Recall": "1",
-      ...(providerKey && method === "POST" && (/^sessions\/[^/]+\/messages$/.test(path) || /^runs\/[^/]+\/(compare|resume)$/.test(path))
-        ? { "X-Recall-Provider-Key": providerKey, "X-Recall-Provider": providerName } : {}),
+      "Content-Type": "application/json",
+      "X-Recall": "1",
+      ...(providerKey &&
+      method === "POST" &&
+      (/^sessions\/[^/]+\/messages$/.test(path) ||
+        /^runs\/[^/]+\/(compare|resume)$/.test(path))
+        ? {
+            "X-Recall-Provider-Key": providerKey,
+            "X-Recall-Provider": providerName,
+          }
+        : {}),
     },
     body: data ? JSON.stringify(data) : undefined,
     signal: AbortSignal.timeout(25000),

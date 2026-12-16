@@ -2,19 +2,24 @@
 
 **An AI agent should know not only what was said, but when it was true.**
 
-Recall is a local-first reference implementation and evaluation suite for temporal retrieval, scoped memory, and evidence-grounded answers. It explores why conventional retrieval can fail even when the correct document appears in the search results.
+Recall is an account-based AI workspace built around temporal retrieval, scoped memory, and evidence-grounded answers. It explores why conventional retrieval can fail even when the correct document appears in the search results.
 
 **[Launch Recall](https://recall-agent-memory.onrender.com/)** · [Benchmark explorer](https://adityism.github.io/recall-agent-memory/) · [Architecture](docs/ARCHITECTURE.md) · [Research report](docs/report.pdf)
 
-![Recall answering a two-date question with source citations and an execution trace](docs/images/desktop.png)
+![Original research interface answering a two-date question with citations and execution trace](docs/images/desktop.png)
+
+*Research-prototype screenshot; the account workspace has an updated visual design.*
 
 ## Try the application
 
-[**Open Recall in your browser**](https://recall-agent-memory.onrender.com/). Launch a private, temporary demo workspace with no signup or API key. Ask a policy question, inspect citations, modify scoped preferences, and compare retrieval strategies.
+[**Open Recall in your browser**](https://recall-agent-memory.onrender.com/). The account workspace supports private profiles, conversations and personal memory. It has two distinct modes:
 
-For live model inference, select **Connect API key** and choose Google Gemini (3.1 Flash-Lite) or OpenAI (GPT-4.1 mini), and enter your own API key. Keys are held in tab memory, forwarded through the HTTPS backend only for inference, and not stored by Recall. Gemini has a free tier subject to usage limits; your chosen provider handles any charges. Use a restricted key and fictional data only.
+- **General chat:** use your own Gemini or OpenAI key for open-ended conversation. Explicit saved facts and scoped preferences can personalize replies. General responses are not independently evidence-verified.
+- **Verified research:** inspect the fictional workplace policy corpus, resolve which policy applied on a given date, validate citations, and compare runs. The offline engine remains available without a model key.
 
-The free hosting instance may take about a minute to wake up and demo data may reset. The published benchmark results remain offline simulations.
+Model credentials are encrypted on the server with a separate deployment secret; the app never returns the stored key to the browser. Each user's chat and memory are isolated. The free hosting instance may take about a minute to wake, and providers apply their own quotas and costs. The archived benchmark results remain offline simulations.
+
+[Account deployment and implementation boundaries](docs/account-deployment.md).
 
 ## Why this matters
 
@@ -144,4 +149,4 @@ The public portfolio includes the aggregate tables and public first-trial replay
 - Extend ingestion beyond the four fictional workplace approval topics.
 - Evaluate production workloads, concurrency and storage trade-offs.
 
-This portfolio presentation preserves the supplied Recall implementation and archived research results; the narrative, read-only explorer and hosted guest/BYOK experience are additions. It does not claim a new experiment or independent authorship of the original release. See [third-party notices](THIRD_PARTY_NOTICES.md).
+This portfolio presentation preserves the supplied Recall implementation and archived research results; the narrative, read-only explorer and hosted account/BYOK workspace are additions. It does not claim a new experiment or independent authorship of the original release. See [third-party notices](THIRD_PARTY_NOTICES.md).

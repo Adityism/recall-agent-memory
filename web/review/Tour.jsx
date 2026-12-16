@@ -238,20 +238,17 @@ function Tour() {
               Recall
             </div>
             <div className="tabs-review">
-              {[
-                "Walkthrough",
-                "Explore cases",
-                "Run locally",
-                "Research",
-              ].map((t) => (
-                <button
-                  className={tab === t ? "chosen" : ""}
-                  key={t}
-                  onClick={() => go(t)}
-                >
-                  {t}
-                </button>
-              ))}
+              {["Walkthrough", "Explore cases", "Run locally", "Research"].map(
+                (t) => (
+                  <button
+                    className={tab === t ? "chosen" : ""}
+                    key={t}
+                    onClick={() => go(t)}
+                  >
+                    {t}
+                  </button>
+                ),
+              )}
             </div>
             <div className="row tools-guide">
               {portal && (

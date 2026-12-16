@@ -63,7 +63,11 @@ function App() {
     [activeProvider, setActiveProvider] = useState(""),
     [modelSettings, setModelSettings] = useState(false);
   const live = home?.mode === "live" || !!home?.provider || liveKey;
-  function clearKey() { setProviderKey(""); setLiveKey(false); setActiveProvider(""); }
+  function clearKey() {
+    setProviderKey("");
+    setLiveKey(false);
+    setActiveProvider("");
+  }
   function prepareExample(text, scope) {
     if (busy) return;
     go("Chat");
@@ -115,11 +119,19 @@ function App() {
     list(rs);
     chat(key);
     setHome(h);
-    if (h.account) { setAccountMode(true); setProviderChoice(h.provider || "gemini"); }
+    if (h.account) {
+      setAccountMode(true);
+      setProviderChoice(h.provider || "gemini");
+    }
     select(preferred || ms.at(-1)?.runs[0]?.id);
   }
   useEffect(() => {
-    api("demo").then((d) => { setPublicDemo(d.enabled); setAccountMode(d.accounts); }).catch(() => {});
+    api("demo")
+      .then((d) => {
+        setPublicDemo(d.enabled);
+        setAccountMode(d.accounts);
+      })
+      .catch(() => {});
     task(() => refresh());
     const resize = () => {
       left(innerWidth >= 810);
@@ -176,7 +188,13 @@ function App() {
   function send(turn) {
     return task(async () => {
       let dest = sid || (await api("sessions", {})).id;
-      if (home.account && chatKind === "conversation" && !turn.known_at && !turn.valid_at && !turn.research) {
+      if (
+        home.account &&
+        chatKind === "conversation" &&
+        !turn.known_at &&
+        !turn.valid_at &&
+        !turn.research
+      ) {
         await api("sessions/" + dest + "/conversation", { text: turn.text });
         await refresh(dest);
         return;
@@ -217,15 +235,24 @@ function App() {
   if (!home)
     return (
       <Login
-        error={publicDemo && error === "Sign in with your access key." ? "" : error}
+        error={
+          publicDemo && error === "Sign in with your access key." ? "" : error
+        }
         publicDemo={publicDemo}
         accountMode={accountMode}
-        accountSubmit={(signup, values) => task(async () => {
-          await api(signup ? "account/register" : "account/login", values);
-          setChatKind("conversation");
-          await refresh();
-        })}
-        startDemo={() => task(async () => { await api("demo", {}); await refresh(); })}
+        accountSubmit={(signup, values) =>
+          task(async () => {
+            await api(signup ? "account/register" : "account/login", values);
+            setChatKind("conversation");
+            await refresh();
+          })
+        }
+        startDemo={() =>
+          task(async () => {
+            await api("demo", {});
+            await refresh();
+          })
+        }
         busy={busy}
         submit={(key) =>
           task(async () => {
@@ -265,7 +292,8 @@ function App() {
             {name}
             {name === "Memory" && (
               <span className="count">
-                {home.memories.filter((m) => m.status === "active").length + (home.facts?.length || 0)}
+                {home.memories.filter((m) => m.status === "active").length +
+                  (home.facts?.length || 0)}
               </span>
             )}
           </button>
@@ -310,7 +338,16 @@ function App() {
             .join("")}
         </div>
         <div className="grow">
-          {home.account ? <button className="profile-link" onClick={() => setProfileOpen(true)}><b>{home.name}</b></button> : <b>{home.name}</b>}
+          {home.account ? (
+            <button
+              className="profile-link"
+              onClick={() => setProfileOpen(true)}
+            >
+              <b>{home.name}</b>
+            </button>
+          ) : (
+            <b>{home.name}</b>
+          )}
           <small>{home.workspace}</small>
         </div>
         {import.meta.env.VITE_RELEASE !== "yes" && (
@@ -391,9 +428,23 @@ function App() {
             <i />
             {live ? "Live model" : "Offline research"}
           </div>
-          {(publicDemo || home.account) && <button className="guide-open" disabled={busy} onClick={() => setModelSettings(true)}>
-            {home.provider ? (home.provider === "gemini" ? "Gemini" : "OpenAI") : liveKey ? (activeProvider === "gemini" ? "Gemini" : "OpenAI") : "Connect API key"}
-          </button>}
+          {(publicDemo || home.account) && (
+            <button
+              className="guide-open"
+              disabled={busy}
+              onClick={() => setModelSettings(true)}
+            >
+              {home.provider
+                ? home.provider === "gemini"
+                  ? "Gemini"
+                  : "OpenAI"
+                : liveKey
+                  ? activeProvider === "gemini"
+                    ? "Gemini"
+                    : "OpenAI"
+                  : "Connect API key"}
+            </button>
+          )}
           <button
             className="guide-open"
             aria-label="Quick guide"
@@ -466,9 +517,21 @@ function App() {
           ) : (
             <div className="scroll">
               {page === "Memory" ? (
-                <Memory {...{ home, update, go, openChat, busy }}
-                  addFact={(text) => task(async () => { await api("account/facts", {text}); await refresh(sid); })}
-                  deleteFact={(id) => task(async () => { await api("account/facts/" + id, undefined, "DELETE"); await refresh(sid); })} />
+                <Memory
+                  {...{ home, update, go, openChat, busy }}
+                  addFact={(text) =>
+                    task(async () => {
+                      await api("account/facts", { text });
+                      await refresh(sid);
+                    })
+                  }
+                  deleteFact={(id) =>
+                    task(async () => {
+                      await api("account/facts/" + id, undefined, "DELETE");
+                      await refresh(sid);
+                    })
+                  }
+                />
               ) : page === "Sources" ? (
                 <Sources {...{ docs, open }} />
               ) : page === "Benchmark" ? (
@@ -490,43 +553,128 @@ function App() {
           )}
         </div>
       </section>
-      {profileOpen && <Modal title="Your profile" close={() => setProfileOpen(false)}>
-        <form className="stack" onSubmit={(e) => { e.preventDefault(); const name=e.target.name.value.trim(); task(async () => {await api("account/profile",{name},"PATCH"); await refresh(sid); setProfileOpen(false);}); }}>
-          <label>Display name<input name="name" defaultValue={home.name} minLength={2} maxLength={60} required /></label>
-          <button className="primary" disabled={busy}>Save profile</button>
-        </form>
-      </Modal>}
-      {modelSettings && <Modal title="Model settings" close={() => setModelSettings(false)}>
-        <form className="stack" onSubmit={(e) => {
-          e.preventDefault();
-          const key = e.target.providerKey.value.trim();
-          if (home.account) {
-            task(async () => { await api("account/model", {provider: providerChoice, key}, "PUT"); await refresh(sid); setModelSettings(false); });
-            return;
-          }
-          setProviderKey(key, providerChoice);
-          setActiveProvider(providerChoice);
-          setLiveKey(true);
-          setModelSettings(false);
-        }}>
-          <p>Choose a provider and use your own API key. Offline mode remains free.</p>
-          <label>Model provider
-            <select value={providerChoice} onChange={(e) => setProviderChoice(e.target.value)}>
-              <option value="gemini">Google Gemini · 3.1 Flash-Lite</option>
-              <option value="openai">OpenAI · GPT-4.1 mini</option>
-            </select>
-          </label>
-          <label>{providerChoice === "gemini" ? "Gemini API key" : "OpenAI API key"}
-            <input key={providerChoice} name="providerKey" type="password" autoComplete="off" placeholder={providerChoice === "gemini" ? "Enter your Google AI Studio key" : "sk-…"} minLength={24} maxLength={512} required />
-          </label>
-          <small>{providerChoice === "gemini" ? "Gemini supports free-tier usage subject to Google’s limits." : "OpenAI usage is billed to your provider account."} {home.account ? " Your key is encrypted on the server and retained with your account until you remove it. It is transmitted only to the selected model provider when needed." : " The key stays in tab memory and is never saved by Recall."} Do not submit confidential information.</small>
-          <button className="primary" type="submit">Use live AI</button>
-          <button type="button" onClick={() => {
-            if (home.account) task(async () => {await api("account/model", undefined, "DELETE"); await refresh(sid); setModelSettings(false);});
-            else {clearKey(); setModelSettings(false);}
-          }}>{home.account ? "Remove saved key · use offline research" : "Use offline demo"}</button>
-        </form>
-      </Modal>}
+      {profileOpen && (
+        <Modal title="Your profile" close={() => setProfileOpen(false)}>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = e.target.name.value.trim();
+              task(async () => {
+                await api("account/profile", { name }, "PATCH");
+                await refresh(sid);
+                setProfileOpen(false);
+              });
+            }}
+          >
+            <label>
+              Display name
+              <input
+                name="name"
+                defaultValue={home.name}
+                minLength={2}
+                maxLength={60}
+                required
+              />
+            </label>
+            <button className="primary" disabled={busy}>
+              Save profile
+            </button>
+          </form>
+        </Modal>
+      )}
+      {modelSettings && (
+        <Modal title="Model settings" close={() => setModelSettings(false)}>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const key = e.target.providerKey.value.trim();
+              if (home.account) {
+                task(async () => {
+                  await api(
+                    "account/model",
+                    { provider: providerChoice, key },
+                    "PUT",
+                  );
+                  await refresh(sid);
+                  setModelSettings(false);
+                });
+                return;
+              }
+              setProviderKey(key, providerChoice);
+              setActiveProvider(providerChoice);
+              setLiveKey(true);
+              setModelSettings(false);
+            }}
+          >
+            <p>
+              Choose a provider and use your own API key. Offline mode remains
+              free.
+            </p>
+            <label>
+              Model provider
+              <select
+                value={providerChoice}
+                onChange={(e) => setProviderChoice(e.target.value)}
+              >
+                <option value="gemini">Google Gemini · 3.1 Flash-Lite</option>
+                <option value="openai">OpenAI · GPT-4.1 mini</option>
+              </select>
+            </label>
+            <label>
+              {providerChoice === "gemini"
+                ? "Gemini API key"
+                : "OpenAI API key"}
+              <input
+                key={providerChoice}
+                name="providerKey"
+                type="password"
+                autoComplete="off"
+                placeholder={
+                  providerChoice === "gemini"
+                    ? "Enter your Google AI Studio key"
+                    : "sk-…"
+                }
+                minLength={24}
+                maxLength={512}
+                required
+              />
+            </label>
+            <small>
+              {providerChoice === "gemini"
+                ? "Gemini supports free-tier usage subject to Google’s limits."
+                : "OpenAI usage is billed to your provider account."}{" "}
+              {home.account
+                ? " Your key is encrypted on the server and retained with your account until you remove it. It is transmitted only to the selected model provider when needed."
+                : " The key stays in tab memory and is never saved by Recall."}{" "}
+              Do not submit confidential information.
+            </small>
+            <button className="primary" type="submit">
+              Use live AI
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (home.account)
+                  task(async () => {
+                    await api("account/model", undefined, "DELETE");
+                    await refresh(sid);
+                    setModelSettings(false);
+                  });
+                else {
+                  clearKey();
+                  setModelSettings(false);
+                }
+              }}
+            >
+              {home.account
+                ? "Remove saved key · use offline research"
+                : "Use offline demo"}
+            </button>
+          </form>
+        </Modal>
+      )}
       {guide && (
         <Guide
           close={() => showGuide(false)}

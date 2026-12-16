@@ -1,47 +1,207 @@
 :root {
-  --text:#242923; --muted:#72776d; --dim:#52594f; --line:#e3e3da;
-  --accent:#496b5a; --light:#e5ece3; --faint:#f7f7f1; --tint:#ecf0e9;
-  color:var(--text); background:#fcfcf8;
+  --text: #242923;
+  --muted: #72776d;
+  --dim: #52594f;
+  --line: #e3e3da;
+  --accent: #496b5a;
+  --light: #e5ece3;
+  --faint: #f7f7f1;
+  --tint: #ecf0e9;
+  color: var(--text);
+  background: #fcfcf8;
 }
-body,.workspace,.chat {background:#fcfcf8}
-.sidebar {background:#efefe8;border-right:1px solid #dedfd5}
-.sidebar nav button,.chats button {color:#51574d}
-.sidebar nav .active,.active,.toggled,.selected {background:#e1e7dc;color:#385746}
-.brand {font-family:Georgia,serif; font-weight:600;letter-spacing:-.035em;font-size:25px}
-.brand img {width:34px;height:34px}
-.primary {background:#496b5a;color:white}
-.primary:hover:not(:disabled) {background:#385747}
-button:hover:not(:disabled) {background:#e8ebe2}
-.primary:hover:not(:disabled) {background:#385747}
-.new {border-radius:9px;background:#496b5a}
-header {border-bottom:1px solid #e9e8df;background:#fcfcf8}
-.question div {background:#eeeee6;color:#252923;border-radius:18px 18px 5px 18px}
-.reply {font-size:16px;line-height:1.8}
-.plain-response {white-space:pre-wrap;overflow-wrap:anywhere}
-.answer-head b {font-family:Georgia,serif;font-size:18px;font-weight:600}
-.composer {border:1px solid #d7dacf;border-radius:18px;box-shadow:0 6px 24px #303c2610;background:#fff}
-.composer:focus-within {border-color:#829486;box-shadow:0 0 0 3px #ebeee6}
-.welcome {padding-top:clamp(30px,9vh,105px)}
-.welcome h1,.account-login h1 {font-family:Georgia,serif;font-weight:500;letter-spacing:-.045em;font-size:clamp(32px,4vw,48px);color:#28362b}
-.welcome img {width:52px;height:52px}
-.welcome-actions {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:24px}
-.welcome-actions .border {font-size:13px;background:#fff;border-radius:20px}
-.avatar {background:#dce5d9;color:#385747}
-.right {background:#f8f8f2}
-.source-card,.card {border-color:#e0e2d8}
-.cite,.path,.badge,.tile,.node {background:#e8eee4;color:#496b5a}
-.kind-select {border:1px solid var(--line);background:#fafaf7;padding:8px 10px;border-radius:8px;font-size:12px;max-width:160px}
-.profile-link {display:block;text-align:left}
-.profile-link b {text-overflow:ellipsis}
-.personal-memory {margin:22px 0}
-.account-login {background:#f3f4ed;justify-content:center;align-items:center}
-.account-login form {background:#fcfcf8;max-width:440px;width:calc(100% - 32px);border:1px solid #dedfd5;border-radius:20px;padding:34px;box-shadow:0 10px 45px #2c352610}
-.account-login h1 {font-size:36px}
-.account-login .brand {margin-bottom:10px}
-button:focus-visible,select:focus-visible,input:focus-visible {outline-color:#91a68e}
-.model-copy {display:grid;gap:14px}
-.model-heading {font-weight:650;font-size:17px}
-.code-block {background:#f0f1e9;border:1px solid #dfe2d8;padding:12px;border-radius:10px;overflow:auto}
-.code-block pre {margin:8px 0 0;white-space:pre;overflow:auto;line-height:1.6}
-.code-block code {font-size:13px}
-.model-copy p {margin:0}
+body,
+.workspace,
+.chat {
+  background: #fcfcf8;
+}
+.sidebar {
+  background: #efefe8;
+  border-right: 1px solid #dedfd5;
+}
+.sidebar nav button,
+.chats button {
+  color: #51574d;
+}
+.sidebar nav .active,
+.active,
+.toggled,
+.selected {
+  background: #e1e7dc;
+  color: #385746;
+}
+.brand {
+  font-family: Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-size: 25px;
+}
+.brand img {
+  width: 34px;
+  height: 34px;
+}
+.primary {
+  background: #496b5a;
+  color: white;
+}
+.primary:hover:not(:disabled) {
+  background: #385747;
+}
+button:hover:not(:disabled) {
+  background: #e8ebe2;
+}
+.primary:hover:not(:disabled) {
+  background: #385747;
+}
+.new {
+  border-radius: 9px;
+  background: #496b5a;
+}
+header {
+  border-bottom: 1px solid #e9e8df;
+  background: #fcfcf8;
+}
+.question div {
+  background: #eeeee6;
+  color: #252923;
+  border-radius: 18px 18px 5px 18px;
+}
+.reply {
+  font-size: 16px;
+  line-height: 1.8;
+}
+.plain-response {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.answer-head b {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+.composer {
+  border: 1px solid #d7dacf;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px #303c2610;
+  background: #fff;
+}
+.composer:focus-within {
+  border-color: #829486;
+  box-shadow: 0 0 0 3px #ebeee6;
+}
+.welcome {
+  padding-top: clamp(30px, 9vh, 105px);
+}
+.welcome h1,
+.account-login h1 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  font-size: clamp(32px, 4vw, 48px);
+  color: #28362b;
+}
+.welcome img {
+  width: 52px;
+  height: 52px;
+}
+.welcome-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.welcome-actions .border {
+  font-size: 13px;
+  background: #fff;
+  border-radius: 20px;
+}
+.avatar {
+  background: #dce5d9;
+  color: #385747;
+}
+.right {
+  background: #f8f8f2;
+}
+.source-card,
+.card {
+  border-color: #e0e2d8;
+}
+.cite,
+.path,
+.badge,
+.tile,
+.node {
+  background: #e8eee4;
+  color: #496b5a;
+}
+.kind-select {
+  border: 1px solid var(--line);
+  background: #fafaf7;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  max-width: 160px;
+}
+.profile-link {
+  display: block;
+  text-align: left;
+}
+.profile-link b {
+  text-overflow: ellipsis;
+}
+.personal-memory {
+  margin: 22px 0;
+}
+.account-login {
+  background: #f3f4ed;
+  justify-content: center;
+  align-items: center;
+}
+.account-login form {
+  background: #fcfcf8;
+  max-width: 440px;
+  width: calc(100% - 32px);
+  border: 1px solid #dedfd5;
+  border-radius: 20px;
+  padding: 34px;
+  box-shadow: 0 10px 45px #2c352610;
+}
+.account-login h1 {
+  font-size: 36px;
+}
+.account-login .brand {
+  margin-bottom: 10px;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline-color: #91a68e;
+}
+.model-copy {
+  display: grid;
+  gap: 14px;
+}
+.model-heading {
+  font-weight: 650;
+  font-size: 17px;
+}
+.code-block {
+  background: #f0f1e9;
+  border: 1px solid #dfe2d8;
+  padding: 12px;
+  border-radius: 10px;
+  overflow: auto;
+}
+.code-block pre {
+  margin: 8px 0 0;
+  white-space: pre;
+  overflow: auto;
+  line-height: 1.6;
+}
+.code-block code {
+  font-size: 13px;
+}
+.model-copy p {
+  margin: 0;
+}
