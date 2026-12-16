@@ -254,24 +254,58 @@ button:hover:not(:disabled) {
   margin-top: 26px;
 }
 .welcome-actions {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  gap: 10px;
+  max-width: 620px;
+  margin: 28px auto 0;
 }
-.welcome-actions .border {
-  font-size: 12px;
+.welcome-actions .starter-card {
+  width: auto;
+  min-width: 0;
+  min-height: 112px;
+  margin: 0;
+  padding: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  border: 1px solid #e5e4eb;
+  border-radius: 13px;
   background: #fff;
-  border-radius: 10px;
-  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+  transition: background 150ms ease, border-color 150ms ease;
 }
-.welcome-actions svg {
-  width: 15px;
+.welcome-actions .starter-card:hover:not(:disabled) {
+  background: #f8f7fc;
+  border-color: #c5c0e0;
+}
+.welcome-actions .starter-card > svg {
+  width: 19px;
+  height: 19px;
   color: #665da8;
 }
+.starter-card span {
+  display: grid;
+  gap: 4px;
+}
+.starter-card b {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 620;
+}
+.starter-card small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #686a77;
+}
 .welcome > .border {
-  margin-top: 14px;
+  width: auto;
+  min-height: 36px;
+  margin: 14px auto 0;
+  justify-content: center;
+  border-color: #e5e4eb;
 }
 .right {
   background: #fafafd;
@@ -440,6 +474,17 @@ input:focus-visible {
   }
   .welcome h1 {
     font-size: 29px;
+  }
+  .welcome-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .welcome-actions .starter-card {
+    flex-direction: row;
+    align-items: center;
+    min-height: 64px;
+    padding: 11px 14px;
   }
   .memory-switch span {
     font-size: 11px;
