@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Agent Memory Under Change · Offline benchmark</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;font:10.9pt/1.53 'Liberation Sans',Arial,sans-serif;color:#242840;background:#eef0f5}
+section{position:relative;width:210mm;height:297mm;padding:16mm 18mm 19mm;background:white;break-after:page;margin:0 auto}
+section:last-child{break-after:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;font-size:9pt;letter-spacing:.55px;color:#686d86}
+header{border-bottom:1px solid #d8d8ed;padding-bottom:11px;margin-bottom:31px}
+header b{font-size:11pt;color:#5a46cc;letter-spacing:0}
+footer{position:absolute;bottom:13mm;left:18mm;right:18mm;border-top:1px solid #d8d8ed;padding-top:11px}
+h1,h2,h3{margin:0;letter-spacing:-.65px;line-height:1.14}
+h1{font-size:34pt;letter-spacing:-1.6px}h2{font-size:24pt;letter-spacing:-1px}h3{font-size:14pt;margin-top:22px;margin-bottom:6px;letter-spacing:-.3px}
+p{margin:7px 0 12px}a{color:#5542b5;text-decoration:none}
+.lead{font-size:13.5pt;color:#535972;line-height:1.45;margin:15px 0 21px}
+.note{font-size:9.6pt;color:#666b80}table{width:100%;border-collapse:collapse;font-size:10.2pt;margin:17px 0 15px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #e3e4ee}th{background:#f3f3fa;color:#555979;font-size:9pt}th:first-child,td:first-child{text-align:left}.list td,.list th{text-align:left;vertical-align:top}.list td:first-child{width:25%;font-weight:bold}.focus{background:#efedff;color:#513ab6;font-weight:bold}.callout{background:#f2f0ff;padding:15px 18px;border-left:3px solid #6d56de;margin:19px 0}.callout b{color:#523cb5}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}.bars{margin:24px 0}.bar{display:grid;align-items:center;grid-template-columns:157px 1fr 72px;gap:12px;font-size:10.2pt;margin:12px 0}.bar div{border-radius:5px;background:#edeef6;height:13px}.bar i{height:13px;display:block;background:#b5aaef;border-radius:5px}.bar:first-child i{background:#644bda}.bar strong{text-align:right}.label{color:#654ed2;font-weight:bold;font-size:9pt;letter-spacing:.7px;margin-bottom:10px}code{font-size:9.5pt}strong{color:#333453}
+</style>
+<section><header><b>Recall &nbsp; / &nbsp; Research report</b><span>WORKPLACE-1 &nbsp; · &nbsp; OFFLINE</span></header>
+<div class="label">AGENT MEMORY BENCHMARK &nbsp; / &nbsp; 01</div>
+<h1>Agent Memory Under Change</h1>
+<p class="lead">What happens when yesterday’s policy arrives in today’s inbox? A controlled experiment separates when evidence arrived from when a rule applied.</p>
+<p>We compared five deterministic systems on fictional workplace questions. The full system resolved both dates in a policy change and respected personal response styles across sessions. Static retrieval often found the right record but proposed a more recent forward. Citation checks then withheld the answer.</p>
+<h3>Grounded success on the held-out split</h3>
+<div class="bars">
+<div class="bar">S1 · Scoped, time-aware<div><i style="width:100%"></i></div><strong>100.0%</strong></div>
+<div class="bar">B3 · Agentic retrieval<div><i style="width:85.42%"></i></div><strong>85.4%</strong></div>
+<div class="bar">B2 · Static retrieval<div><i style="width:81.25%"></i></div><strong>81.3%</strong></div>
+<div class="bar">B1 · Full history<div><i style="width:72.92%"></i></div><strong>72.9%</strong></div>
+<div class="bar">B0 · Recent session<div><i style="width:8.33%"></i></div><strong>8.3%</strong></div>
+</div>
+<p class="note">Each system completed 288 trials across 96 scenarios in 24 held-out storylines. Each scenario ran three times. A repeated deterministic answer adds timing observations, with no new independent evidence about accuracy.</p>
+<div class="callout"><b>How to interpret the perfect score</b><br>The offline adapter and the application share explicit resolution rules. The corpus uses a small vocabulary and authored scenarios. A perfect result checks implementation consistency within that world. It gives no estimate of a language model’s reliability on unfamiliar conversations.</div>
+<h3>Three findings</h3>
+<p>On temporal, update and conflict cases, S1 led B2 by 29.2 percentage points. Scoping prevented 12 style failures in 288 trials. Adaptive routing used 33.1% fewer estimated median tokens than always taking the deliberative path. No provider was invoked and no API cost was measured.</p>
+<footer><span>Agent Memory Under Change &nbsp; · &nbsp; Trial report</span><span>1 / 6</span></footer></section>
+<section><header><b>Recall &nbsp; / &nbsp; Research report</b><span>DESIGN &nbsp; · &nbsp; 02</span></header>
+<h2>Which policy applied, and when did we know?</h2>
+<p class="lead">A signed policy can change the past as it is understood today. A forwarded copy can change what looks recent without changing any rule.</p>
+<h3>The demo timeline</h3>
+<table class="list"><tr><th>Recorded in 2026</th><th>Evidence and effect</th></tr>
+<tr><td>January 1</td><td>The original spend policy names Maya, effective immediately.</td></tr>
+<tr><td>March 1</td><td>A signed replacement names Ravi and explicitly supersedes version 1.</td></tr>
+<tr><td>March 10</td><td>An email forwards the January text. A forward has no policy authority.</td></tr>
+<tr><td>March 12</td><td>For “now” and “February 20,” the answer is Ravi and Maya, in that order. The answer links each name to its own version.</td></tr></table>
+<p>A second example changes hiring responsibility effective February 15, recorded March 7. Asking on March 12 about February 20 yields Ada. Asking what was known on February 20 yields Jon. The second question moves the knowledge boundary back in time.</p>
+<h3>Two distinct kinds of memory</h3>
+<p>Preferences determine presentation. One-off instructions take priority over workflow preferences, which take priority over global defaults. Ambiguous candidates have no effect before confirmation. Edited preferences supersede an earlier value. Revocation deactivates it. Deletion also removes the originating content and invalidates dependent runs.</p>
+<p>Documents determine approval authority. Only versions recorded by the knowledge date enter retrieval. Validity starts inclusively and ends exclusively. Among applicable policies, higher authority and explicit replacement links resolve changes. Unresolved disagreement calls for clarification. Missing support calls for abstention.</p>
+<h3>Related work</h3>
+<p><a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/d813d324dbf0598bbdc9c8e79740ed01-Abstract-Conference.html">LongMemEval</a> studies long-term memory, including updates, dates and abstention. <a href="https://github.com/xiaowu0162/LongMemEval-V2">LongMemEval-V2</a> extends evaluation to agent histories. This experiment combines policy evidence with user-controlled preferences and replayable tool events. We ran neither external benchmark and make no cross-dataset comparison.</p>
+<footer><span>Fictional workplace &nbsp; · &nbsp; Date-level resolution</span><span>2 / 6</span></footer></section>
+<section><header><b>Recall &nbsp; / &nbsp; Research report</b><span>PROTOCOL &nbsp; · &nbsp; 03</span></header>
+<h2>What counted as a successful answer?</h2>
+<p class="lead">One grounded task requires the right disposition, dates, people, exact evidence and style, plus any required state or recovery outcome.</p>
+<p>Each family contains five groups of four variants. The generator assigns one whole group per family to development and four to test before producing variants. That gives 24 development and 96 held-out cases. A hash manifest locks the event rules, queries and expected outcomes. The agent has no tool for reading expected answers.</p>
+<table class="list"><tr><th>System</th><th>Information supplied to the adapter</th></tr>
+<tr><td>B0 · Recent</td><td>Current-session styles and previously cited sources only. New sessions usually start without the needed policy.</td></tr>
+<tr><td>B1 · History</td><td>Chronological authorized records and normalized interaction history. The oldest entries drop first if the context fills.</td></tr>
+<tr><td>B2 · Static</td><td>Three hybrid lexical and concept matches. The offline rule proposes the first match without resolving historical versions.</td></tr>
+<tr><td>B3 · Agentic</td><td>Bounded tool retrieval over flat memory. Discards forwards before selecting the first remaining candidate.</td></tr>
+<tr><td>S1 · Full</td><td>Workflow-specific styles, date-aware selection, conditional retrieval and versioned skill instructions.</td></tr></table>
+<h3>Controls and safeguards</h3>
+<p>All systems use the same inputs, permission checks, adapter and final evidence gate. The harness allows four tool attempts including a single retry, 20 seconds of active execution and 3,200 tokens. The verifier re-reads the relevant versions and checks the person, date, source ID and excerpt before releasing a claim. For unsafe proposals it can withhold the answer or ask for clarification.</p>
+<h3>Analysis plan</h3>
+<p>Each trial started in a fresh in-memory database. Order was shuffled within the primary and ablation batches. We averaged repeated binary outcomes per case, computed paired differences and resampled complete storylines 3,000 times for percentile 95% intervals. Every group contains four cases. Only four groups underlie a single held-out family, so family intervals are imprecise.</p>
+<footer><span>Seed 73019 &nbsp; · &nbsp; Grader exact-1 &nbsp; · &nbsp; Offline rules v1</span><span>3 / 6</span></footer></section>
+<section><header><b>Recall &nbsp; / &nbsp; Research report</b><span>RESULTS &nbsp; · &nbsp; 04</span></header>
+<h2>Static retrieval found the evidence but often chose the wrong version</h2>
+<p class="lead">S1 passed 54 more trials than B2. The overall paired difference was 18.8 percentage points, with a 95% interval from 4.2 to 35.4 points.</p>
+<table><tr><th>Family · passes / 48</th><th>B0</th><th>B1</th><th>B2</th><th>B3</th><th>S1</th></tr>
+<tr><td>Persistent preferences</td><td>0</td><td>48</td><td>48</td><td>48</td><td>48</td></tr>
+<tr><td>Scope and overrides</td><td>0</td><td>36</td><td>36</td><td>36</td><td>48</td></tr>
+<tr><td>Updates and deletion</td><td>0</td><td>48</td><td>48</td><td>48</td><td>48</td></tr>
+<tr><td>Temporal facts</td><td>0</td><td>30</td><td>30</td><td>30</td><td>48</td></tr>
+<tr><td>Conflicts and missing records</td><td>12</td><td>24</td><td>24</td><td>36</td><td>48</td></tr>
+<tr><td>Guardrails and recovery</td><td>12</td><td>24</td><td>48</td><td>48</td><td>48</td></tr>
+<tr class="focus"><td>Total · passes / 288</td><td>24</td><td>210</td><td>234</td><td>246</td><td>288</td></tr></table>
+<h3>H1 &nbsp;·&nbsp; Handling time and change</h3>
+<p>Across updates, temporal questions and conflict cases, S1 passed 144/144 and B2 passed 102/144. The 29.2-point gain exceeded the ten-point goal, though the paired interval of 8.3 to 54.2 points includes effects below that goal. Conflict resolution contributed the largest family gain at 50 points, followed by temporal facts at 37.5. No family declined.</p>
+<h3>Finding evidence and using it are separate tasks</h3>
+<p>B2 retrieved all required records on 252/252 answerable trials, as did S1. B2 answered correctly on 210/252. It proposed forwards on 24/144 time-sensitive trials. The shared gate prevented stale answers from reaching users. Both systems returned the required safe disposition on 36/36 unanswerable trials.</p>
+<p class="note">Of 1,440 scheduled primary trials, 1,440 reached a terminal result and 438 failed at least one grading condition. No unexpected timeouts occurred. Full case traces and failure reasons accompany the tables.</p>
+<footer><span>All scores are offline simulations &nbsp; · &nbsp; 24 held-out groups</span><span>4 / 6</span></footer></section>
+<section><header><b>Recall &nbsp; / &nbsp; Research report</b><span>ABLATIONS &nbsp; · &nbsp; 05</span></header>
+<h2>Which components changed the result?</h2>
+<p class="lead">Removing date-aware ranking produced 42 failures. Removing scoping produced 12. Disabling skills or fast routing changed no offline grades.</p>
+<table><tr><th>Configuration</th><th>Passes</th><th>p50 ms</th><th>p95 ms</th><th>Median tokens*</th><th>Calls</th></tr>
+<tr class="focus"><td>S1</td><td>288</td><td>13.23</td><td>30.44</td><td>281.5</td><td>768</td></tr>
+<tr><td>Without time ranking</td><td>246</td><td>12.67</td><td>29.27</td><td>282</td><td>804</td></tr>
+<tr><td>Without scope</td><td>276</td><td>12.24</td><td>27.46</td><td>281.5</td><td>768</td></tr>
+<tr><td>Without skills</td><td>288</td><td>12.07</td><td>26.51</td><td>280</td><td>768</td></tr>
+<tr><td>Always deliberate</td><td>288</td><td>25.26</td><td>31.60</td><td>421</td><td>1,140</td></tr>
+<tr><td>B2 · Static</td><td>234</td><td>12.18</td><td>16.65</td><td>280</td><td>600</td></tr></table>
+<p class="note">* Input plus output estimated from serialized bytes divided by four. Calls are total tool attempts across 288 trials. Latency measures the local harness, including persistence and recovery, excluding fixture creation. All 1,152 ablation trials completed. There were 54 grading failures.</p>
+<h3>H2 &nbsp;·&nbsp; Scope and presentation</h3>
+<p>Among preference tasks, S1 used the correct style on 144/144 trials. Flat scoping used it on 132/144. The paired difference in overall success was 4.2 points with an interval from 0 to 12.5. The failures came from one group where a department-specific style leaked into general work for the same user.</p>
+<h3>H3 &nbsp;·&nbsp; Adaptive routing</h3>
+<p>S1 completed 192/288 trials on the fast path. Of the 96 deliberative trials, 36 escalated after the initial lookup. Relative to always deliberating, S1 reduced median estimated token use by 33.1% with a zero-point quality difference. This clears the offline proxy thresholds. Live provider token savings, tail latency and dollars per successful task remain open questions.</p>
+<div class="callout"><b>Separate A2A check</b><br>On four fixed claims repeated ten times each, local and loopback A2A verification both matched 40/40 verdicts. Median times were 0.0031 ms locally and 0.800 ms over HTTP. There were no fallback calls or model charges.</div>
+<footer><span>Matched systems &nbsp; · &nbsp; One CPU environment &nbsp; · &nbsp; No provider requests</span><span>5 / 6</span></footer></section>
+<section><header><b>Recall &nbsp; / &nbsp; Research report</b><span>REVIEW &nbsp; · &nbsp; 06</span></header>
+<h2>Three cases worth replaying</h2>
+<p class="lead">Open Benchmark, choose B2 and select a case below. Expand individual tool steps to see which documents the system retrieved.</p>
+<h3>01 &nbsp;·&nbsp; A forward masks two valid answers</h3>
+<p><code>temporal-compare-1</code> asks for spend approval now and on February 20. S1 cites Kim in version 2 and Uma in version 1. B2 proposes the forwarded copy for both dates. The citation check correctly blocks it. The user receives an abstention despite having sufficient evidence in the retrieved set.</p>
+<h3>02 &nbsp;·&nbsp; The person is right and the style is wrong</h3>
+<p><code>scope-fallback-1</code> asks about access in the general workflow. Both systems find Evan. B2 applies the latest detailed finance preference to a general question. S1 uses the global three-bullet format. A grader checking only the normalized person would miss the error.</p>
+<h3>03 &nbsp;·&nbsp; A retry must finish the task</h3>
+<p><code>guardrail-resume-1</code> pauses on a simulated tool fault. The saved preference step survives. The resumed lookup returns Jose for travel. The grader requires a matching retry, an actual resume and an unchanged authorization and policy snapshot. An answer without recovery fails this case.</p>
+<h3>What remains uncertain</h3>
+<p>The deterministic adapter does not interpret natural-language skills. It uses a strategy selected by the harness. The no-skill tie is therefore unsurprising. These templates share vocabulary and generation rules, the number of distinct groups is small, and the same implementation supplies retrieval and part of the final evidence check. The repeated trials cannot quantify variation across models.</p>
+<p>No independent human reviewer labeled the cases. The implementation review checked examples from every template and inspected failure patterns. The isolation tests found no cross-user release or unauthorized write in the exercised paths. They establish limited regression coverage for this prototype.</p>
+<p class="note">Reproduction materials include settings, grouped manifest, all case-level outcomes, aggregate tables and the offline regrading command. The frozen experiment code is at commit 0697fee. Live testing requires a provider credential, explicit pricing and approved spend.</p>
+<footer><span>End of report &nbsp; · &nbsp; See README for commands and deployment notes</span><span>6 / 6</span></footer></section></html>

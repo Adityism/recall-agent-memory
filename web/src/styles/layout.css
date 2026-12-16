@@ -1,0 +1,217 @@
+main,
+.login {
+  height: 100dvh;
+  display: flex;
+  overflow: hidden;
+}
+.sidebar,
+.workspace,
+.right,
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.workspace,
+.chat,
+.scroll,
+.body,
+.chats {
+  flex: 1;
+  min-height: 0;
+}
+.sidebar {
+  width: clamp(226px, 18.25vw, 278px);
+  padding: 18px 14px 0;
+  background: #f5f6f8;
+  border-right: 1px solid var(--line);
+}
+.sidebar > .row:first-child {
+  padding: 0 3px 0 8px;
+}
+.brand {
+  font-size: 22px;
+  letter-spacing: -0.055em;
+  font-weight: 810;
+  gap: 9px;
+}
+.brand img {
+  width: 33px;
+}
+.new {
+  margin: 25px 4px 19px;
+  border-radius: 11px;
+  font-size: 14px;
+  height: 42px;
+}
+.new svg {
+  width: 19px;
+  height: 19px;
+}
+nav,
+.chats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar nav button,
+.chats button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 13px;
+  height: 41px;
+  flex: none;
+  gap: 13px;
+  color: #373e48;
+  font-weight: 510;
+}
+.sidebar nav .active,
+.active,
+.toggled {
+  background: #deebfc;
+  color: var(--accent);
+  font-weight: 630;
+}
+.count {
+  margin-left: auto;
+  font-size: 11px;
+  background: #e9eaf1;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.sidebar hr {
+  width: calc(100% - 18px);
+  margin: 21px auto 24px;
+}
+.caption {
+  font-size: 12px;
+  font-weight: 630;
+  color: #656f7d;
+
+  letter-spacing: 0.02em;
+  margin: 0 13px 12px;
+}
+.chats {
+  overflow: auto;
+}
+.chats button {
+  font-size: 13px;
+  font-weight: 440;
+  gap: 10px;
+  height: 37px;
+  padding: 0 12px;
+  color: #606779;
+}
+.chats svg {
+  width: 15px;
+  height: 15px;
+  color: #8a90a2;
+}
+.chats span,
+.crumb b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chats .selected {
+  background: #fff;
+  box-shadow: 0 1px 3px #16243d14;
+  color: #262a3e;
+  font-weight: 555;
+}
+.account {
+  border-top: 1px solid var(--line);
+  padding: 19px 3px;
+  gap: 11px;
+}
+.account small,
+.account b {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.account b {
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #dee7f4;
+  font-size: 13px;
+  color: var(--accent);
+  border-radius: 50%;
+  font-weight: 640;
+}
+header {
+  height: 66px;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  padding: 0 28px;
+}
+.crumb {
+  margin-right: auto;
+  min-width: 0;
+  font-size: 14px;
+  gap: 12px;
+}
+.crumb span {
+  color: var(--muted);
+}
+.crumb svg {
+  color: #999eb0;
+  width: 15px;
+}
+.mode {
+  white-space: nowrap;
+  color: #60687a;
+  font-size: 12px;
+  font-weight: 490;
+  gap: 7px;
+  margin-right: 8px;
+}
+.mode i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #27b081;
+  box-shadow: 0 0 0 3px #e3f7f0;
+}
+.sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 6px;
+}
+.body {
+  display: flex;
+}
+.scroll,
+.right {
+  overflow: auto;
+}
+.guide-open {
+  color: var(--dim);
+  gap: 6px;
+  padding: 7px;
+  font-size: 13px;
+  font-weight: 530;
+}
+.sidebar nav .active svg {
+  stroke-width: 2.1;
+}
+.sidebar .account {
+  margin: 0 4px;
+}
+.sidebar {
+  overflow-y: auto;
+}
+.chats {
+  min-height: 68px;
+}
+.new {
+  flex: none;
+}

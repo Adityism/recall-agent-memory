@@ -1,0 +1,16 @@
+{
+  "local": {
+    "tasks": 40,
+    "correct": 40,
+    "fallbacks": 0,
+    "p50_ms": 0.0031,
+    "provider_calls": 0
+  },
+  "a2a": {
+    "tasks": 40,
+    "correct": 40,
+    "fallbacks": 0,
+    "p50_ms": 0.79992,
+    "provider_calls": 0
+  }
+}

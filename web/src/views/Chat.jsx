@@ -1,0 +1,344 @@
+import React from "react";
+import { useState, useRef, useEffect } from "react";
+import {
+  Columns2,
+  ChevronDown,
+  ArrowUp,
+  Globe2,
+  BriefcaseBusiness,
+  CalendarDays,
+  Check,
+  Layers,
+  Copy,
+  RotateCcw,
+  Workflow,
+  SlidersHorizontal,
+  ArrowRight,
+  LoaderCircle,
+  GitBranch,
+} from "lucide-react";
+import { date, cap, workflows } from "../lib/format.js";
+import { Icon, Modal } from "../components/Common.jsx";
+import { Suggestions } from "../components/Examples.jsx";
+import { Answer } from "../components/Answer.jsx";
+
+function Composer({
+  busy,
+  send,
+  clock,
+  showSuggestions,
+  prepareExample,
+  draft,
+  setDraft,
+  workflow,
+  setWorkflow,
+}) {
+  const [settings, show] = useState(false),
+    [opts, set] = useState({ fault: "none" });
+  const active = opts.known_at || opts.valid_at || opts.fault !== "none";
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy || !draft.trim()) return;
+    let ok = await send({ text: draft.trim(), workflow, ...opts });
+    if (ok) {
+      setDraft("");
+      set({ fault: "none" });
+    }
+  };
+  return (
+    <div className="compose-wrap">
+      {showSuggestions && !draft && !active && !busy && (
+        <Suggestions compact pick={prepareExample} />
+      )}
+      <form onSubmit={submit} className="composer">
+        {active && (
+          <button type="button" className="badge" onClick={() => show(true)}>
+            Custom settings for this message
+          </button>
+        )}
+        <textarea
+          id="message"
+          readOnly={busy}
+          rows="2"
+          maxLength={900}
+          aria-label="Message"
+          placeholder="Ask about approvals or set a preference…"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing)
+              submit(e);
+          }}
+        />
+        <div className="row">
+          <div className="workflow">
+            {workflow === "general" ? <Globe2 /> : <BriefcaseBusiness />}
+            <select
+              aria-label="Workflow"
+              value={workflow}
+              onChange={(e) => setWorkflow(e.target.value)}
+            >
+              {Object.entries(workflows).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <ChevronDown />
+          </div>
+          <Icon
+            type="button"
+            title="Run settings"
+            extra={active ? "active" : ""}
+            onClick={() => show(true)}
+          >
+            <SlidersHorizontal />
+          </Icon>
+          <button
+            className="primary send"
+            aria-label="Send message"
+            disabled={busy || !draft.trim()}
+          >
+            {busy ? <LoaderCircle className="spin" /> : <ArrowUp />}
+          </button>
+        </div>
+      </form>
+      <div className="hint row">
+        <CalendarDays />
+        Workspace date · {date(clock)}
+        <span>Enter to send · Shift + Enter for a new line</span>
+      </div>
+      {settings && (
+        <Modal title="Next run" close={() => show(false)}>
+          <div className="stack">
+            <p>Leave dates blank to use the dates in your question.</p>
+            {["valid_at", "known_at"].map((k) => (
+              <label key={k}>
+                {k === "valid_at" ? "Policy effective on" : "Evidence known by"}
+                <input
+                  type="date"
+                  max={k === "known_at" ? clock : undefined}
+                  value={opts[k] || ""}
+                  onChange={(e) =>
+                    set({ ...opts, [k]: e.target.value || undefined })
+                  }
+                />
+              </label>
+            ))}
+            <label>
+              Tool simulation
+              <select
+                value={opts.fault}
+                onChange={(e) => set({ ...opts, fault: e.target.value })}
+              >
+                <option value="none">None</option>
+                <option value="retry">Transient error and retry</option>
+                <option value="pause">Pause at checkpoint</option>
+                <option value="repeat">Repeated failure</option>
+              </select>
+            </label>
+            <button className="primary" onClick={() => show(false)}>
+              Done
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+function Chat({
+  messages,
+  prepareExample,
+  send,
+  busy,
+  resume,
+  open,
+  select,
+  compare,
+  showInspector,
+  home,
+  go,
+  workflow,
+  setWorkflow,
+  draft,
+  setDraft,
+}) {
+  const end = useRef(),
+    [copied, copy] = useState("");
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages.length, busy]);
+  return (
+    <div className="chat">
+      <div className="scroll">
+        <div className="thread">
+          {!messages.length && !busy && (
+            <div className="welcome">
+              <img alt="" src="/mark.svg" />
+              <h1>What would you like to check?</h1>
+              <p>Ask about approvals or tell Recall how to answer.</p>
+              <Suggestions pick={prepareExample} />
+            </div>
+          )}
+          {messages.map((m, i) => {
+            const r = m.runs[0];
+            return (
+              <div className="turn" key={m.id}>
+                {m.text && (
+                  <div className="question">
+                    <div>{m.text}</div>
+                  </div>
+                )}
+                <div className="assistant">
+                  <div className="row answer-head">
+                    <img alt="" src="/mark.svg" />
+                    <b>Recall</b>
+                    {r && (
+                      <button
+                        className="path"
+                        onClick={() => {
+                          select(r.id);
+                          showInspector(true);
+                        }}
+                      >
+                        <GitBranch />
+                        {cap(r.path || r.state)}
+                      </button>
+                    )}
+                    {r?.answer?.style && r?.answer?.claims.length > 0 && (
+                      <button
+                        className="used-style"
+                        onClick={() => go("Memory")}
+                        title={
+                          r.plan.override
+                            ? "One-time style. Review saved preferences"
+                            : "Review saved preferences"
+                        }
+                      >
+                        <Layers />
+                        {r.answer.style}
+                        {r.plan.override ? " · once" : ""}
+                      </button>
+                    )}
+                  </div>
+                  <div className="reply">
+                    {r?.answer ? (
+                      <>
+                        <Answer a={r.answer} open={open} />
+                        <div className="actions row">
+                          <Icon
+                            title="Copy answer"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  r.answer.text,
+                                );
+                                copy(m.id);
+                              } catch {
+                                copy("error-" + m.id);
+                              }
+                              setTimeout(() => copy(""), 1700);
+                            }}
+                          >
+                            {copied === m.id ? <Check /> : <Copy />}
+                          </Icon>
+                          <Icon
+                            title="Run again"
+                            disabled={busy}
+                            onClick={() =>
+                              send({
+                                text: m.text,
+                                workflow: r.plan.workflow,
+                                known_at: r.plan.known,
+                                valid_at:
+                                  r.plan.dates.length === 1
+                                    ? r.plan.dates[0]
+                                    : undefined,
+                              })
+                            }
+                          >
+                            <RotateCcw />
+                          </Icon>
+                          <span className="sep" />
+                          <button
+                            className="flat"
+                            onClick={() => {
+                              select(r.id);
+                              showInspector(true);
+                            }}
+                          >
+                            <Workflow />
+                            View trace
+                          </button>
+                          <button className="flat" onClick={() => compare(r)}>
+                            <Columns2 />
+                            Compare
+                          </button>
+                        </div>
+                        {copied === "error-" + m.id && (
+                          <small role="alert">
+                            Copy unavailable. Select the answer to copy it
+                            manually.
+                          </small>
+                        )}
+                      </>
+                    ) : r ? (
+                      <div className="stack">
+                        <p>
+                          {r.state === "invalidated"
+                            ? "This checkpoint expired when memory changed."
+                            : "Run interrupted. Completed steps are saved."}
+                        </p>
+                        {r.state !== "invalidated" && (
+                          <button
+                            disabled={busy}
+                            className="border"
+                            onClick={() => resume(r.id)}
+                          >
+                            Resume run
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <p>{m.response}</p>
+                        {m.response?.includes("style") ||
+                        m.response?.includes("Confirm") ? (
+                          <button className="link" onClick={() => go("Memory")}>
+                            Manage memory <ArrowRight />
+                          </button>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {busy && (
+            <div className="row muted" role="status">
+              <LoaderCircle className="spin" />
+              Working…
+            </div>
+          )}
+          <div ref={end} />
+        </div>
+      </div>
+      <Composer
+        {...{
+          send,
+          busy,
+          clock: home.clock,
+          showSuggestions: messages.length > 0,
+          prepareExample,
+          draft,
+          setDraft,
+          workflow,
+          setWorkflow,
+        }}
+      />
+    </div>
+  );
+}
+
+export { Chat };

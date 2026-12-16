@@ -1,0 +1,187 @@
+.right {
+  width: clamp(302px, 24vw, 358px);
+  border-left: 1px solid var(--line);
+  padding: 21px 23px 26px;
+  background: #fbfcfd;
+  flex: none;
+}
+.right > div:first-child h3 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.right h3 svg {
+  color: var(--accent);
+}
+.right > .spread {
+  margin-bottom: 24px;
+}
+.inspector {
+  font-size: 13px;
+}
+.inspector > .spread b {
+  gap: 7px;
+  font-weight: 590;
+}
+.inspector > .spread b svg {
+  color: var(--accent);
+  width: 16px;
+}
+.green,
+.done {
+  color: #087154;
+  background: #e7f8ef;
+}
+.amber,
+.warn {
+  color: #86530a;
+  background: #fff3d9;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 19px 0 2px;
+  gap: 6px;
+}
+.stats > div {
+  flex: 1;
+}
+.stats > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 13px;
+}
+.stats b {
+  display: block;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  margin-top: 5px;
+}
+.stats small {
+  font-size: 11px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.stats b small {
+  font-size: 12px;
+}
+.trace {
+  margin-top: 19px;
+}
+.trace details {
+  position: relative;
+  padding-bottom: 18px;
+}
+.trace details:before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  left: 15px;
+  bottom: 0;
+  width: 1px;
+  background: #dedfea;
+}
+.trace summary,
+.trace-end,
+.extra summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  list-style: none;
+  cursor: pointer;
+}
+.trace-end {
+  cursor: default;
+}
+.trace b {
+  font-size: 13px;
+  font-weight: 580;
+}
+.trace small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.node {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.node svg {
+  width: 16px;
+  height: 16px;
+}
+.trace summary > svg,
+.extra svg {
+  margin-left: auto;
+  color: #8a90a3;
+  width: 14px;
+}
+.trace details[open] summary > svg {
+  transform: rotate(90deg);
+}
+.detail {
+  margin: 9px 0 0 42px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.detail .link {
+  display: flex;
+  font-size: 12px;
+}
+.detail code {
+  font-size: 11px;
+}
+.skill {
+  color: var(--accent);
+  font-size: 12px;
+  margin-top: 12px;
+  gap: 7px;
+  font-weight: 510;
+}
+.skill svg {
+  width: 16px;
+}
+.skill small {
+  font-size: 11px;
+}
+.extra {
+  margin: 21px 0 19px;
+  font-size: 12px;
+  color: var(--dim);
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.extra summary {
+  font-weight: 550;
+  margin-bottom: 8px;
+}
+.extra[open] svg {
+  transform: rotate(180deg);
+}
+.trace summary:hover b,
+.extra summary:hover {
+  color: var(--accent);
+}
+.right .stats {
+  padding: 15px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 0;
+}
+.right .stats > div + div {
+  padding-left: 10px;
+}
+.right .stats > div:last-child {
+  flex: 0.85;
+}
+.right .stats + hr {
+  display: none;
+}
+.right .stats + hr + .subhead {
+  margin-top: 24px;
+}
+
+.citation-links {
+  margin: -6px 0 15px;
+}

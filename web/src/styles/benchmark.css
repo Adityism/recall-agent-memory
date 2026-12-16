@@ -1,0 +1,106 @@
+.release {
+  display: grid;
+  gap: 3px;
+  padding: 10px 0 15px;
+}
+.release a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #586075;
+  text-decoration: none;
+  font-weight: 510;
+}
+.release a:hover {
+  background: #e1ebf6;
+  color: var(--accent);
+}
+.release svg {
+  width: 16px;
+  height: 16px;
+}
+.benchmark .chart {
+  margin-bottom: 30px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 190px 1fr 60px 68px;
+  gap: 14px;
+  align-items: center;
+  font-size: 13px;
+  margin-top: 18px;
+}
+.bar b {
+  display: inline-block;
+  width: 29px;
+  color: var(--accent);
+}
+.bar strong,
+.bar small {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bar progress {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 0;
+  background: #eef2f6;
+}
+.bar progress::-webkit-progress-bar {
+  background: #eef2f6;
+}
+.bar progress::-webkit-progress-value {
+  background: #9ebee9;
+  border-radius: 5px;
+}
+.bar:nth-child(2) progress::-webkit-progress-value {
+  background: #1268dc;
+}
+.controls {
+  margin-top: 17px;
+}
+.controls label {
+  flex: 1;
+  min-width: min(190px, 100%);
+}
+.controls label:last-child {
+  align-self: end;
+  min-width: 122px;
+  padding-bottom: 9px;
+  flex: 0;
+  gap: 5px;
+}
+.controls input {
+  accent-color: var(--accent);
+}
+.benchmark .question-title {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: #303248;
+  font-weight: 580;
+}
+@media (max-width: 650px) {
+  .bar {
+    grid-template-columns: 120px 1fr 44px;
+    font-size: 11px;
+    gap: 7px;
+  }
+  .bar small {
+    display: none;
+  }
+  .bar b {
+    width: 19px;
+  }
+  .chart .spread small {
+    display: none;
+  }
+  .controls label {
+    min-width: 100%;
+  }
+}

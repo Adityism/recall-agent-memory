@@ -1,0 +1,258 @@
+.page,
+.welcome,
+.empty {
+  width: min(calc(100% - 56px), 740px);
+  margin: 0 auto;
+  padding: 44px 0;
+}
+.page > p,
+.welcome p,
+.empty p {
+  margin: 7px 0 26px;
+}
+.card {
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  padding: 23px;
+  margin-top: 16px;
+  box-shadow: 0 3px 9px #2e334807;
+  background: white;
+}
+.memory p {
+  margin: 17px 0;
+  font-size: 13px;
+}
+.memory .tile {
+  width: 42px;
+  height: 42px;
+}
+.memory h3 {
+  margin-top: 3px;
+}
+.memory .danger {
+  margin-left: auto;
+}
+.memory button {
+  min-height: 34px;
+  padding: 7px 12px;
+}
+.tabs {
+  gap: 2px;
+  padding: 4px;
+  background: #f0f2f5;
+  border-radius: 12px;
+  width: fit-content;
+  margin-bottom: 30px;
+}
+.tabs button {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 570;
+}
+.timeline {
+  border-left: 1px solid var(--line);
+  padding: 0 0 25px 26px;
+  position: relative;
+}
+.timeline:before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4a93ee;
+  box-shadow: 0 0 0 4px #e8f2ff;
+}
+.timeline button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 10px;
+}
+.timeline p {
+  margin: 12px 0 16px;
+}
+.timeline svg {
+  color: var(--accent);
+}
+.timeline svg:last-child {
+  margin-left: auto;
+}
+.compare {
+  max-width: 1000px;
+  width: calc(100% - 60px);
+}
+.choose {
+  margin: 15px 0;
+  justify-content: flex-end;
+}
+.choose select {
+  max-width: 240px;
+}
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.duo .card {
+  min-width: 0;
+}
+.duo .subhead:first-child {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.result {
+  margin: 20px 0;
+  white-space: pre-line;
+}
+.duo .inspector {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.notice,
+.error {
+  background: #fff4e4;
+  font-size: 13px;
+  border-radius: 9px;
+  padding: 10px;
+  color: #8a5713;
+  margin: 10px 0;
+}
+.error {
+  margin: 10px 20px;
+  justify-content: space-between;
+}
+.empty,
+.welcome {
+  text-align: center;
+}
+.welcome img {
+  width: 48px;
+  margin-bottom: 15px;
+}
+.welcome button {
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: left;
+  justify-content: space-between;
+  line-height: 1.5;
+}
+.welcome button svg,
+.empty > svg {
+  color: var(--accent);
+}
+.empty > svg {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 14px;
+}
+.card.empty {
+  width: auto;
+  margin: 16px 0 0;
+}
+.login {
+  background: var(--faint);
+  align-items: center;
+  justify-content: center;
+}
+.login form {
+  width: min(428px, 94%);
+  max-height: 95dvh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px #1c30450d;
+  padding: 32px;
+}
+.login h1 {
+  font-size: 23px;
+}
+dialog {
+  border: 0;
+  padding: 0;
+  border-radius: 19px;
+  width: min(440px, 93%);
+  color: var(--text);
+  box-shadow: 0 18px 55px #16133526;
+}
+dialog::backdrop,
+.backdrop {
+  background: #1220354d;
+  backdrop-filter: blur(4px);
+}
+.dialog-inner {
+  padding: 23px;
+}
+.dialog-inner > .row {
+  margin-bottom: 20px;
+}
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 580;
+}
+input,
+select {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #dcdfe9;
+  background: white;
+  min-width: 0;
+  font-weight: 450;
+}
+blockquote {
+  font-size: 16px;
+  line-height: 1.65;
+  background: var(--tint);
+  padding: 17px;
+  border-radius: 10px;
+}
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+dt {
+  color: var(--muted);
+}
+.backdrop {
+  display: none;
+}
+.spin {
+  animation: spin 1.3s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.login form {
+  margin: 0;
+  border-radius: 23px;
+}
+.login h1 + p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.login small {
+  margin-top: -8px;
+  line-height: 1.6;
+}
+.login input {
+  font-size: 16px;
+  padding: 13px 12px;
+  border-radius: 10px;
+}
+.login [role="alert"] {
+  color: #b23945;
+  font-size: 13px;
+}
+.tabs .active {
+  background: white;
+  box-shadow: 0 1px 3px #0f253d24;
+  color: var(--text);
+}

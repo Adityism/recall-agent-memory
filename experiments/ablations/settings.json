@@ -1,0 +1,22 @@
+{
+  "commit": "0697feebf092a33c8bc52b701948d6d2339ca7cc",
+  "seed": 73019,
+  "corpus": "workplace-1",
+  "grader": "exact-1",
+  "prompt": "proposal-1",
+  "mode": "offline",
+  "model": "offline-rules-v1",
+  "prices_per_million": null,
+  "systems": [
+    "no-time",
+    "no-scope",
+    "no-skills",
+    "no-fast"
+  ],
+  "split": "test",
+  "repeats": 3,
+  "scheduled": 1152,
+  "deadline": 20,
+  "calls": 4,
+  "tokens": 3200
+}

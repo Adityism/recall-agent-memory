@@ -1,0 +1,22 @@
+services:
+  app:
+    image: recall:${RELEASE:-local}
+    build: .
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:${PORT:-3100}:3000"]
+    environment:
+      COOKIE_SECURE: ${COOKIE_SECURE:-yes}
+      MEMORY_MODE: ${MEMORY_MODE:-offline}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      RECALL_API_KEY: ${RECALL_API_KEY:-}
+      RECALL_MODEL: ${RECALL_MODEL:-}
+      RECALL_BASE_URL: ${RECALL_BASE_URL:-}
+      RECALL_TOKEN_FIELD: ${RECALL_TOKEN_FIELD:-max_completion_tokens}
+    volumes:
+      - memory:/data
+volumes:
+  memory:

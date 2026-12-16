@@ -1,0 +1,12 @@
+*
+!app/
+!app/**
+!web/
+!web/index.html
+!web/package*.json
+!web/public/
+!web/public/**
+!web/src/
+!web/src/**
+!requirements.txt
+**/__pycache__

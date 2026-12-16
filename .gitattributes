@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.csv -text whitespace=cr-at-eol
+*.jsonl text eol=lf
+*.png binary
+*.pdf binary
+*.woff2 binary
