@@ -4,9 +4,17 @@
 
 Recall is a local-first reference implementation and evaluation suite for temporal retrieval, scoped memory, and evidence-grounded answers. It explores why conventional retrieval can fail even when the correct document appears in the search results.
 
-[Architecture](docs/ARCHITECTURE.md) · [Live interactive explorer](https://adityism.github.io/recall-agent-memory/) · [Research report](docs/report.pdf) · [Quick start](docs/SETUP.md)
+**[Launch Recall](https://recall-agent-memory.onrender.com/)** · [Benchmark explorer](https://adityism.github.io/recall-agent-memory/) · [Architecture](docs/ARCHITECTURE.md) · [Research report](docs/report.pdf)
 
 ![Recall answering a two-date question with source citations and an execution trace](docs/images/desktop.png)
+
+## Try the application
+
+[**Open Recall in your browser**](https://recall-agent-memory.onrender.com/). Launch a private, temporary demo workspace with no signup or API key. Ask a policy question, inspect citations, modify scoped preferences, and compare retrieval strategies.
+
+For live model inference, select **Connect API key** and enter your own OpenAI key. Keys are held in tab memory, forwarded through the HTTPS backend only for inference, and not stored by Recall. Provider charges are billed to your account. Use a restricted key and fictional data only.
+
+The free hosting instance may take about a minute to wake up and demo data may reset. The published benchmark results remain offline simulations.
 
 ## Why this matters
 
@@ -136,4 +144,4 @@ The public portfolio includes the aggregate tables and public first-trial replay
 - Extend ingestion beyond the four fictional workplace approval topics.
 - Evaluate production workloads, concurrency and storage trade-offs.
 
-This portfolio presentation preserves the supplied Recall implementation and archived research results; the narrative and read-only explorer are additions. It does not claim a new experiment or independent authorship of the original release. See [third-party notices](THIRD_PARTY_NOTICES.md).
+This portfolio presentation preserves the supplied Recall implementation and archived research results; the narrative, read-only explorer and hosted guest/BYOK experience are additions. It does not claim a new experiment or independent authorship of the original release. See [third-party notices](THIRD_PARTY_NOTICES.md).
