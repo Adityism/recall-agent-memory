@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: recall-agent-memory
+    runtime: docker
+    plan: free
+    healthCheckPath: /readyz
+    envVars:
+      - key: PUBLIC_DEMO
+        value: 'yes'
+      - key: MEMORY_MODE
+        value: offline
+      - key: COOKIE_SECURE
+        value: 'yes'
+      - key: PORT
+        value: '3000'

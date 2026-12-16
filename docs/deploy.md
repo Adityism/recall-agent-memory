@@ -73,3 +73,16 @@ For an upgrade take a fresh backup, tag and retain the current image, change REL
 The app keeps local conversations and traces until deletion or administrator retention handling. Deleted values leave a content-free marker. The active database scrubs the source and affected comparisons. SQLite secure_delete is enabled. WAL files, backups, terminal output and downloaded copies need their own lifecycle. Protect the disk and schedule retention appropriate for the data. Do not use real personal records for published artifacts.
 
 After building the image, run `uv run --frozen bash tests/container.sh` for the separate container regression. It creates an isolated random Compose project, checks migration, seed protection, restart, checkpoint resume, deletion and backup, then removes only that test project's resources. Port 3194 must be free or set TEST_PORT. CI runs this alongside the Python and browser suites.
+
+## Public portfolio demo
+
+`render.yaml` configures a Docker web service running the real offline engine. Set
+`PUBLIC_DEMO=yes` only for the fictional demo database. The app automatically initializes
+that database and lets visitors launch an isolated, eight-hour guest session without an
+access key. Guests share the immutable fictional policy corpus, not each other's chats,
+preferences or runs. The server limits guest sessions and writes to bound demo storage.
+Never use this mode with a real workspace or confidential data. Live mode is opt-in: guests may enter their own OpenAI API key in the app. The key is
+kept in browser memory only, forwarded via HTTPS for individual inference requests, and
+never saved in the database. The destination and model are fixed to OpenAI GPT-4.1 mini.
+No shared server API credential is required. Free hosting may sleep and reset the SQLite
+database on restart; persistent storage requires a separate deployment decision.

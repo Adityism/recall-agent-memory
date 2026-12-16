@@ -42,7 +42,7 @@ function Modal({ title, close, children }) {
     </dialog>
   );
 }
-function Login({ submit, error, busy }) {
+function Login({ submit, error, busy, publicDemo, startDemo }) {
   return (
     <div className="login">
       <form
@@ -60,6 +60,13 @@ function Login({ submit, error, busy }) {
             policies.
           </p>
         </div>
+        {publicDemo ? <>
+          <p>Try the full app with fictional workplace policies. Your demo session is temporary and private to this browser. Do not enter personal or confidential information.</p>
+          {error && <p role="alert">{error}</p>}
+          <button type="button" className="primary" disabled={busy} onClick={startDemo}>
+            Launch demo <ArrowRight />
+          </button>
+        </> : <>
         <label>
           Access key
           <input
@@ -77,6 +84,7 @@ function Login({ submit, error, busy }) {
         <button className="primary" disabled={busy}>
           Sign in <ArrowRight />
         </button>
+        </>}
       </form>
     </div>
   );

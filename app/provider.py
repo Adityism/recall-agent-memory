@@ -1,9 +1,11 @@
-"""Opt-in Chat Completions compatibility. Credentials never come from HTTP requests."""
+"""Chat Completions with server credentials or opt-in request-scoped BYOK."""
 
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 import os
 import re
+from contextvars import ContextVar
+from contextlib import contextmanager
 
 DEFAULT_MODEL = "gpt-4.1-mini-2025-04-14"
 DEFAULT_BASE = "https://api.openai.com/v1"
@@ -25,8 +27,22 @@ class Endpoint:
         return self.base + "/chat/completions"
 
 
+_visitor = ContextVar("visitor_provider", default=None)
+
+
+@contextmanager
+def visitor_provider(key):
+    marker = _visitor.set(Endpoint(DEFAULT_BASE, DEFAULT_MODEL, key, "max_completion_tokens") if key else None)
+    try:
+        yield
+    finally:
+        _visitor.reset(marker)
+
+
 def endpoint() -> Endpoint:
     """Keep custom-provider secrets separate from the default OpenAI credential."""
+    if _visitor.get() is not None:
+        return _visitor.get()
     custom = os.getenv("RECALL_BASE_URL", "").strip().rstrip("/")
     model = os.getenv("RECALL_MODEL", "").strip()
     if custom:

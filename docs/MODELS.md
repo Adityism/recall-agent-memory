@@ -29,7 +29,7 @@ Use `answered`, `clarify` or `abstain`. Return up to two claims in the requested
 
 ## Choose one endpoint
 
-Only use an endpoint you trust with the fictional test content. Live requests can include the normalized plan, selected style, authorized excerpts, permitted history and skill instructions. A custom provider has its own key. No browser form accepts provider credentials. The launcher reads shell environment variables directly. Compose can also read a local `.env`.
+Only use an endpoint you trust with the fictional test content. Live requests can include the normalized plan, selected style, authorized excerpts, permitted history and skill instructions. A custom provider has its own key. The optional public guest demo also supports an in-memory visitor key for the fixed OpenAI endpoint. The launcher reads shell environment variables directly. Compose can also read a local `.env`.
 
 **Default OpenAI endpoint.** In a fresh Bash terminal, enter the key at a hidden prompt. Check that the default snapshot `gpt-4.1-mini-2025-04-14` is available to your account or set `RECALL_MODEL` to a supported alternative.
 

@@ -19,8 +19,8 @@ import {
   Menu,
   CircleHelp,
 } from "lucide-react";
-import { api } from "./lib/api.js";
-import { Icon, Login, Brand } from "./components/Common.jsx";
+import { api, setProviderKey } from "./lib/api.js";
+import { Icon, Login, Brand, Modal } from "./components/Common.jsx";
 import { Inspector } from "./components/Inspector.jsx";
 import { Guide } from "./components/Examples.jsx";
 import { Chat } from "./views/Chat.jsx";
@@ -53,7 +53,12 @@ function App() {
     [baseline, second] = useState(null);
   const [draft, setDraft] = useState(""),
     [workflow, setWorkflow] = useState("general");
-  const [guide, showGuide] = useState(false);
+  const [guide, showGuide] = useState(false),
+    [publicDemo, setPublicDemo] = useState(false),
+    [liveKey, setLiveKey] = useState(false),
+    [modelSettings, setModelSettings] = useState(false);
+  const live = home?.mode === "live" || liveKey;
+  function clearKey() { setProviderKey(""); setLiveKey(false); }
   function prepareExample(text, scope) {
     if (busy) return;
     go("Chat");
@@ -72,6 +77,7 @@ function App() {
       return true;
     } catch (e) {
       if (e.status === 401) {
+        clearKey();
         setHome(null);
         showGuide(false);
         show([]);
@@ -106,6 +112,7 @@ function App() {
     select(preferred || ms.at(-1)?.runs[0]?.id);
   }
   useEffect(() => {
+    api("demo").then((d) => setPublicDemo(d.enabled)).catch(() => {});
     task(() => refresh());
     const resize = () => {
       left(innerWidth >= 810);
@@ -140,7 +147,7 @@ function App() {
     setPage("Compare runs");
     choose(r);
     second(null);
-    if (home.mode === "offline") runCompare("B2", r);
+    if (!live) runCompare("B2", r);
   }
   function runCompare(config, r = current) {
     if (busy) return;
@@ -196,7 +203,9 @@ function App() {
   if (!home)
     return (
       <Login
-        error={error}
+        error={publicDemo && error === "Sign in with your access key." ? "" : error}
+        publicDemo={publicDemo}
+        startDemo={() => task(async () => { await api("demo", {}); await refresh(); })}
         busy={busy}
         submit={(key) =>
           task(async () => {
@@ -289,6 +298,7 @@ function App() {
             onClick={() =>
               task(async () => {
                 await api("logout", {});
+                clearKey();
                 location.reload();
               })
             }
@@ -358,8 +368,11 @@ function App() {
           </div>
           <div className="mode row">
             <i />
-            {home.mode === "offline" ? "Offline demo" : "Live model"}
+            {live ? "Live model" : "Offline demo"}
           </div>
+          {publicDemo && <button className="guide-open" disabled={busy} onClick={() => setModelSettings(true)}>
+            {liveKey ? "API key connected" : "Connect API key"}
+          </button>}
           <button
             className="guide-open"
             aria-label="Quick guide"
@@ -451,11 +464,25 @@ function App() {
           )}
         </div>
       </section>
+      {modelSettings && <Modal title="Model settings" close={() => setModelSettings(false)}>
+        <form className="stack" onSubmit={(e) => {
+          e.preventDefault();
+          setProviderKey(e.target.providerKey.value.trim());
+          setLiveKey(true);
+          setModelSettings(false);
+        }}>
+          <p>Use your own OpenAI key to run live inference with GPT-4.1 mini. Your provider bills you; offline mode is free.</p>
+          <label>OpenAI API key<input name="providerKey" type="password" autoComplete="off" placeholder="sk-…" pattern="sk-[A-Za-z0-9_\-]{16,512}" required /></label>
+          <small>The key is held only in this tab's memory and sent through the HTTPS backend to OpenAI on live requests. It is not saved. Use a restricted key and do not submit confidential information.</small>
+          <button className="primary" type="submit">Use live AI</button>
+          <button type="button" onClick={() => { clearKey(); setModelSettings(false); }}>Use offline demo</button>
+        </form>
+      </Modal>}
       {guide && (
         <Guide
           close={() => showGuide(false)}
           pick={prepareExample}
-          live={home.mode === "live"}
+          live={live}
         />
       )}
       {doc && <SourceModal doc={doc} open={open} close={() => inspect(null)} />}

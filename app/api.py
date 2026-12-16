@@ -1,7 +1,9 @@
 import json
 import logging
 import os
+import re
 import sqlite3
+from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 from time import perf_counter
@@ -22,11 +24,25 @@ from .storage import (
     require,
 )
 from .domain import Turn, Strict, Style, Config, TODAY
-from .provider import endpoint
+from .provider import endpoint, visitor_provider
 from .harness import submit, execute, acquire
 from .evidence import Reads
+from . import public_demo
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_app):
+    if public_demo.enabled():
+        if MODE != "offline":
+            raise RuntimeError("Public demos must use offline mode.")
+        db = connect()
+        try:
+            public_demo.initialize(db)
+        finally:
+            db.close()
+    yield
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 logger = logging.getLogger("uvicorn.error")
 MODE = os.getenv("MEMORY_MODE", "offline")
 if MODE not in ("offline", "live"):
@@ -101,7 +117,9 @@ async def database():
 async def authorized(request: Request, db=Depends(database)):
     auth = request.headers.get("authorization", "")
     key = auth[7:] if auth.startswith("Bearer ") else request.cookies.get("recall")
-    return db, authenticate(db, key)
+    p = authenticate(db, key)
+    public_demo.authorize_guest(db, p, request.method not in ("GET", "HEAD"))
+    return db, p
 
 
 @app.get("/livez")
@@ -118,6 +136,21 @@ async def ready(db=Depends(database)):
     )
     db.execute("SELECT id FROM runs LIMIT 1")
     return {"status": "ready", "mode": MODE}
+
+
+@app.get("/api/demo")
+async def demo_status():
+    return {"enabled": public_demo.enabled()}
+
+
+@app.post("/api/demo")
+async def demo_login(response: Response, db=Depends(database)):
+    require(MODE == "offline", 404, "Public demo unavailable.")
+    token = await public_demo.create_guest(db)
+    response.set_cookie("recall", token, max_age=28800,
+                        secure=os.getenv("COOKIE_SECURE", "yes") != "no",
+                        httponly=True, samesite="strict")
+    return {"ok": True}
 
 
 @app.post("/api/login")
@@ -184,9 +217,21 @@ async def chat(sid: str, auth=Depends(authorized)):
     return messages
 
 
+def supplied_key(request, owner):
+    key = request.headers.get("X-Recall-Provider-Key")
+    if key is None:
+        return None
+    require(public_demo.enabled() and owner.w == public_demo.WORKSPACE,
+            403, "Visitor API keys are only supported in the public demo.")
+    require(re.fullmatch(r"sk-[A-Za-z0-9_-]{16,512}", key), 422, "Enter a valid OpenAI API key.")
+    return key
+
+
 @app.post("/api/sessions/{sid}/messages")
-async def send(sid: str, turn: Turn, auth=Depends(authorized)):
-    return await submit(*auth, sid, turn, MODE)
+async def send(sid: str, turn: Turn, request: Request, auth=Depends(authorized)):
+    key = supplied_key(request, auth[1])
+    with visitor_provider(key):
+        return await submit(*auth, sid, turn, "live" if key else MODE)
 
 
 @app.get("/api/memory")
@@ -234,22 +279,22 @@ async def run(rid: str, auth=Depends(authorized)):
 
 
 @app.post("/api/runs/{rid}/compare")
-async def compare(rid: str, body: Compare, auth=Depends(authorized)):
+async def compare(rid: str, body: Compare, request: Request, auth=Depends(authorized)):
     r = get_run(*auth, rid)
     require(r["state"] == "complete", 409, "Finish the original run first.")
-    return await submit(
-        *auth, r["session"], Turn(text="compare", config=body.config), MODE, rid
-    )
+    key = supplied_key(request, auth[1])
+    with visitor_provider(key):
+        return await submit(*auth, r["session"], Turn(text="compare", config=body.config), "live" if key else MODE, rid)
 
 
 @app.post("/api/runs/{rid}/resume")
-async def resume(rid: str, auth=Depends(authorized)):
+async def resume(rid: str, request: Request, auth=Depends(authorized)):
     run = get_run(*auth, rid)
-    require(
-        run.get("mode") == MODE, 409, "Restore the original run mode before resuming."
-    )
-    acquire(*auth, rid)
-    return await execute(*auth, rid)
+    key = supplied_key(request, auth[1])
+    require(run.get("mode") == ("live" if key else MODE), 409, "Restore the original run mode before resuming.")
+    with visitor_provider(key):
+        acquire(*auth, rid)
+        return await execute(*auth, rid)
 
 
 dist = Path(__file__).resolve().parents[1] / "web/dist"

@@ -1,7 +1,14 @@
+let providerKey = "";
+function setProviderKey(key) { providerKey = key; }
+
 async function api(path, data, method = data ? "POST" : "GET") {
   const r = await fetch("/api/" + path, {
     method,
-    headers: { "Content-Type": "application/json", "X-Recall": "1" },
+    headers: {
+      "Content-Type": "application/json", "X-Recall": "1",
+      ...(providerKey && method === "POST" && (/^sessions\/[^/]+\/messages$/.test(path) || /^runs\/[^/]+\/(compare|resume)$/.test(path))
+        ? { "X-Recall-Provider-Key": providerKey } : {}),
+    },
     body: data ? JSON.stringify(data) : undefined,
     signal: AbortSignal.timeout(25000),
   });
@@ -15,4 +22,4 @@ async function api(path, data, method = data ? "POST" : "GET") {
   return r.json();
 }
 
-export { api };
+export { api, setProviderKey };
