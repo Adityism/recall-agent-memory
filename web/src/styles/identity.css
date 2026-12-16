@@ -275,7 +275,9 @@ button:hover:not(:disabled) {
   background: #fff;
   color: var(--text);
   text-align: left;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
 }
 .welcome-actions .starter-card:hover:not(:disabled) {
   background: #f8f7fc;
