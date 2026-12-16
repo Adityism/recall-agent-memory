@@ -10,7 +10,7 @@ class Cursor:
         names = [c["name"] for c in result["cols"]]
         self.rows = iter(dict(zip(names, map(decode, row))) for row in result["rows"])
         self.rowcount = result["affected_row_count"]
-        self.lastrowid = int(result["last_insert_rowid"] or 0)
+        self.lastrowid = int(result.get("last_insert_rowid") or 0)
 
     def fetchone(self):
         return next(self.rows, None)
@@ -73,12 +73,31 @@ class CloudDB:
             raise sqlite3.OperationalError("Cloud database unavailable") from None
 
     def execute(self, sql, args=()):
+        # Hosted libSQL permits reading user_version but rejects writing it.
+        # A transactionally updated table provides the equivalent schema marker.
+        pragma = sql.strip().rstrip(";").replace(" ", "").lower()
+        if pragma == "pragmauser_version":
+            exists = self.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='recall_schema_version'"
+            ).fetchone()
+            if not exists:
+                return self.execute("SELECT 0 AS user_version")
+            return self.execute("SELECT version AS user_version FROM recall_schema_version WHERE id=1")
+        if pragma.startswith("pragmauser_version="):
+            version = int(pragma.split("=", 1)[1])
+            self.execute(
+                "CREATE TABLE IF NOT EXISTS recall_schema_version(id INTEGER PRIMARY KEY, version INTEGER NOT NULL)"
+            )
+            return self.execute(
+                "INSERT INTO recall_schema_version VALUES(1,?) ON CONFLICT(id) DO UPDATE SET version=excluded.version",
+                (version,),
+            )
         res = self._request([{"type": "execute", "stmt": {"sql": sql, "args": [encode(x) for x in args]}}])[0]
         if res["type"] != "ok":
             code = res.get("error", {}).get("code", "")
             if "CONSTRAINT" in code:
                 raise sqlite3.IntegrityError("Constraint failed")
-            raise sqlite3.OperationalError("Database statement failed")
+            raise sqlite3.OperationalError("Database statement failed (" + str(code)[:60] + ")")
         return Cursor(res["response"]["result"])
 
     def executescript(self, script):
@@ -86,7 +105,10 @@ class CloudDB:
         for line in script.splitlines(True):
             statement += line
             if sqlite3.complete_statement(statement):
-                self.execute(statement)
+                try:
+                    self.execute(statement)
+                except sqlite3.Error as exc:
+                    raise sqlite3.OperationalError("Migration failed at " + " ".join(statement.split()[:4]) + ": " + str(exc)) from None
                 statement = ""
         if statement.strip():
             self.execute(statement)

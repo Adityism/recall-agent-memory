@@ -54,3 +54,55 @@ def test_private_accounts_and_persistence(tmp_path, monkeypatch):
             assert password not in db.execute("SELECT password FROM profiles").fetchone()["password"]
         finally:
             db.close()
+
+
+def test_cloud_schema_marker_and_persistence(monkeypatch):
+    import json
+    import sqlite3
+    import httpx
+    from app.cloud_db import CloudDB, decode, encode
+    from app.accounts import initialize, register, authenticate, save_provider, model_key
+    from app.storage import session, message
+
+    database = sqlite3.connect(":memory:", isolation_level=None)
+    original = httpx.Client
+
+    def reply(request):
+        results = []
+        payload = json.loads(request.content)
+        for item in payload["requests"]:
+            if item["type"] == "close":
+                results.append({"type": "ok", "response": {"type": "close"}})
+                continue
+            stmt = item["stmt"]
+            # Simulate hosted libSQL rejecting PRAGMA user_version writes.
+            assert not stmt["sql"].strip().lower().startswith("pragma user_version=")
+            cursor = database.execute(stmt["sql"], [decode(v) for v in stmt["args"]])
+            results.append({"type": "ok", "response": {"type": "execute", "result": {
+                "cols": [{"name": col[0]} for col in cursor.description or []],
+                "rows": [[encode(v) for v in row] for row in cursor.fetchall()],
+                "affected_row_count": max(cursor.rowcount, 0),
+                "last_insert_rowid": str(cursor.lastrowid or 0),
+            }}})
+        return httpx.Response(200, json={"baton": "mock-stream", "results": results})
+
+    monkeypatch.setattr(httpx, "Client", lambda **kw: original(transport=httpx.MockTransport(reply), **kw))
+    monkeypatch.setenv("ACCOUNT_MODE", "yes")
+    monkeypatch.setenv("RECALL_KEY_ENCRYPTION", "test-only-secret-" * 4)
+    db = CloudDB("libsql://mock.turso.io", "mock-token")
+    try:
+        initialize(db)
+        assert db.execute("PRAGMA user_version").fetchone()["user_version"] == 1
+        token = register(db, "Test", "testname", "safe-test-password", "test")
+        owner = authenticate(db, token)
+        save_provider(db, owner, "gemini", "A" * 39)
+        assert model_key(db, owner) == ("A" * 39, "gemini")
+        sid = session(db, owner)
+        message(db, owner, sid, "hello", "Chat", "test-id", "hi")
+        assert db.execute("SELECT response FROM messages WHERE id=?", ("test-id",)).fetchone()["response"] == "hi"
+        assert db.execute("SELECT count(*) AS n FROM words").fetchone()["n"] > 0
+        initialize(db)
+        assert db.execute("PRAGMA user_version").fetchone()["user_version"] == 1
+    finally:
+        db.close()
+        database.close()
