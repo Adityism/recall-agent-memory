@@ -185,7 +185,10 @@ function App() {
       await refresh(dest);
       setWorkflow("general");
       setDraft("");
-      if (!key) { setChatKind(home.account ? "auto" : "research"); if (home.account) right(false); }
+      if (!key) {
+        setChatKind(home.account ? "auto" : "research");
+        if (home.account) right(false);
+      }
     });
   }
   async function send(turn) {
@@ -195,11 +198,22 @@ function App() {
     let accepted = false;
     const ok = await task(async () => {
       const dest = sid || (await api("sessions", {})).id;
-      const personLookup = home.account && chatKind === "research" && /^who is [a-z][a-z .'-]{0,40}\??$/i.test(turn.text);
-      if (home.account && ((chatKind !== "research" || turn.force_general) && !turn.research || personLookup)) {
+      const personLookup =
+        home.account &&
+        chatKind === "research" &&
+        /^who is [a-z][a-z .'-]{0,40}\??$/i.test(turn.text);
+      if (
+        home.account &&
+        (((chatKind !== "research" || turn.force_general) && !turn.research) ||
+          personLookup)
+      ) {
         const r = await api("sessions/" + dest + "/conversation", {
           text: turn.text,
-          route: personLookup ? "workspace" : chatKind === "auto" && !turn.force_general ? "auto" : "general",
+          route: personLookup
+            ? "workspace"
+            : chatKind === "auto" && !turn.force_general
+              ? "auto"
+              : "general",
           workflow: turn.workflow || "general",
           use_memory: turn.use_memory !== false,
           request_id,
@@ -434,7 +448,11 @@ function App() {
             )}
           </div>
           {(publicDemo || home.account) && (
-            <Icon title="Settings" onClick={() => setModelSettings(true)} extra={!live ? "connect-indicator" : ""}>
+            <Icon
+              title="Settings"
+              onClick={() => setModelSettings(true)}
+              extra={!live ? "connect-indicator" : ""}
+            >
               <Settings />
             </Icon>
           )}

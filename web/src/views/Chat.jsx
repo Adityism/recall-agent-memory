@@ -57,7 +57,6 @@ function Composer({
       ...(kind === "research" ? { ...opts, research: true } : {}),
     });
     if (!ok) setDraft((current) => current || text);
-
   };
   return (
     <div className="compose-wrap">
@@ -102,7 +101,13 @@ function Composer({
             </select>
           )}
           {account && kind !== "research" && (
-            <button className={"memory-switch " + (remember ? "memory-on" : "")} type="button" onClick={() => setRemember(!remember)} aria-pressed={remember} title="Use relevant saved memories for general chat">
+            <button
+              className={"memory-switch " + (remember ? "memory-on" : "")}
+              type="button"
+              onClick={() => setRemember(!remember)}
+              aria-pressed={remember}
+              title="Use relevant saved memories for general chat"
+            >
               <Brain /> <span>Memory {remember ? "on" : "off"}</span>
             </button>
           )}
@@ -239,10 +244,22 @@ function Chat({
                 <Suggestions pick={prepareExample} />
               ) : (
                 <div className="welcome-actions">
-                  <button className="border" onClick={() => setDraft("Who approves spending now? Who approved it on February 20?")}>
+                  <button
+                    className="border"
+                    onClick={() =>
+                      setDraft(
+                        "Who approves spending now? Who approved it on February 20?",
+                      )
+                    }
+                  >
                     <ShieldCheck /> Verify a policy change
                   </button>
-                  <button className="border" onClick={() => setDraft("Remember that I prefer Python examples.")}>
+                  <button
+                    className="border"
+                    onClick={() =>
+                      setDraft("Remember that I prefer Python examples.")
+                    }
+                  >
                     <Brain /> Save a preference
                   </button>
                   <button
@@ -378,25 +395,103 @@ function Chat({
                     ) : (
                       <>
                         <MessageText text={m.response || ""} />
-                        {m.receipt && <details className="context-receipt">
-                          <summary><Brain /> {m.receipt.route === "workspace" ? "Source receipt" : "Context receipt"}</summary>
-                          {m.receipt.route === "workspace" ? <div className="receipt-links">
-                            <p>Direct lookup in the fictional workspace. No model inference was used.</p>
-                            {m.receipt.source_ids.map((id) => <button className="link" key={id} onClick={() => open(id)}>{id} <ArrowRight /></button>)}
-                          </div> : <>
-                            <p>{m.receipt.history} prior turns · {m.receipt.fact_ids.length} saved memories included · {m.receipt.withheld} withheld</p>
-                            {!m.receipt.memory_enabled && <p>Saved memory was off for this answer. Chat history was still available.</p>}
-                            {m.receipt.fact_ids.map((id) => <div className="receipt-fact" key={id}>{home.facts?.find((f) => f.id === id)?.fact || "Memory removed"}</div>)}
-                            {m.receipt.styles.map((style) => <div className="receipt-fact" key={style.scope}>{style.scope}: {style.style}</div>)}
-                            <p>Records selected context, not hidden reasoning. General answers are not evidence-verified.</p>
-                            {m.receipt.memory_enabled && <button className="link" disabled={busy} onClick={() => send({ text: m.text, workflow: "general", use_memory: false, force_general: true })}>Ask again without saved memory <ArrowRight /></button>}
-                          </>}
-                        </details>}
+                        {m.receipt && (
+                          <details className="context-receipt">
+                            <summary>
+                              <Brain />{" "}
+                              {m.receipt.route === "workspace"
+                                ? "Source receipt"
+                                : "Context receipt"}
+                            </summary>
+                            {m.receipt.route === "workspace" ? (
+                              <div className="receipt-links">
+                                <p>
+                                  Direct lookup in the fictional workspace. No
+                                  model inference was used.
+                                </p>
+                                {m.receipt.source_ids.map((id) => (
+                                  <button
+                                    className="link"
+                                    key={id}
+                                    onClick={() => open(id)}
+                                  >
+                                    {id} <ArrowRight />
+                                  </button>
+                                ))}
+                              </div>
+                            ) : (
+                              <>
+                                <p>
+                                  {m.receipt.history} prior turns ·{" "}
+                                  {m.receipt.fact_ids.length} saved memories
+                                  included · {m.receipt.withheld} withheld
+                                </p>
+                                {!m.receipt.memory_enabled && (
+                                  <p>
+                                    Saved memory was off for this answer. Chat
+                                    history was still available.
+                                  </p>
+                                )}
+                                {m.receipt.fact_ids.map((id) => (
+                                  <div className="receipt-fact" key={id}>
+                                    {home.facts?.find((f) => f.id === id)
+                                      ?.fact || "Memory removed"}
+                                  </div>
+                                ))}
+                                {m.receipt.styles.map((style) => (
+                                  <div
+                                    className="receipt-fact"
+                                    key={style.scope}
+                                  >
+                                    {style.scope}: {style.style}
+                                  </div>
+                                ))}
+                                <p>
+                                  Records selected context, not hidden
+                                  reasoning. General answers are not
+                                  evidence-verified.
+                                </p>
+                                {m.receipt.memory_enabled && (
+                                  <button
+                                    className="link"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      send({
+                                        text: m.text,
+                                        workflow: "general",
+                                        use_memory: false,
+                                        force_general: true,
+                                      })
+                                    }
+                                  >
+                                    Ask again without saved memory{" "}
+                                    <ArrowRight />
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </details>
+                        )}
                         <div className="actions row">
-                          <Icon title="Copy answer" onClick={async () => {try {await navigator.clipboard.writeText(m.response || ""); copy(m.id); setTimeout(() => copy(""), 1700);} catch {copy("error-" + m.id);}}}>
+                          <Icon
+                            title="Copy answer"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  m.response || "",
+                                );
+                                copy(m.id);
+                                setTimeout(() => copy(""), 1700);
+                              } catch {
+                                copy("error-" + m.id);
+                              }
+                            }}
+                          >
                             {copied === m.id ? <Check /> : <Copy />}
                           </Icon>
-                          {copied === "error-" + m.id && <small>Copy unavailable</small>}
+                          {copied === "error-" + m.id && (
+                            <small>Copy unavailable</small>
+                          )}
                         </div>
                         {m.response?.includes("style") ||
                         m.response?.includes("Confirm") ? (
@@ -411,13 +506,22 @@ function Chat({
               </div>
             );
           })}
-          {pending && <div className="turn pending-turn">
-            <div className="question"><div>{pending}</div></div>
-            <div className="assistant">
-              <div className="row answer-head"><img alt="" src="/mark.svg" /><b>Recall</b></div>
-              <div className="reply pending-reply" role="status"><span className="pulse-dot" /> Preparing an answer…</div>
+          {pending && (
+            <div className="turn pending-turn">
+              <div className="question">
+                <div>{pending}</div>
+              </div>
+              <div className="assistant">
+                <div className="row answer-head">
+                  <img alt="" src="/mark.svg" />
+                  <b>Recall</b>
+                </div>
+                <div className="reply pending-reply" role="status">
+                  <span className="pulse-dot" /> Preparing an answer…
+                </div>
+              </div>
             </div>
-          </div>}
+          )}
           <div ref={end} />
         </div>
       </div>
