@@ -3,7 +3,7 @@
 from datetime import date
 from .evidence import resolve
 import json
-from .provider import DEFAULT_MODEL, endpoint
+from .provider import DEFAULT_MODEL, GEMINI_BASE, endpoint
 import httpx
 from .domain import Proposal, Claim, Policy
 
@@ -65,7 +65,18 @@ async def propose(payload, mode):
                     "model": provider.model,
                     "temperature": 0,
                     provider.max_field: 350,
-                    "response_format": {"type": "json_object"},
+                    **({"reasoning_effort": "minimal"} if provider.base == GEMINI_BASE else {}),
+                    "response_format": (
+                        {
+                            "type": "json_schema",
+                            "json_schema": {
+                                "name": "recall_proposal",
+                                "schema": Proposal.model_json_schema(),
+                            },
+                        }
+                        if provider.base == GEMINI_BASE
+                        else {"type": "json_object"}
+                    ),
                     "messages": [
                         {"role": "system", "content": SYSTEM},
                         {"role": "user", "content": json.dumps(payload)},

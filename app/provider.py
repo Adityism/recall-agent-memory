@@ -9,6 +9,8 @@ from contextlib import contextmanager
 
 DEFAULT_MODEL = "gpt-4.1-mini-2025-04-14"
 DEFAULT_BASE = "https://api.openai.com/v1"
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
 
 
 @dataclass(frozen=True)
@@ -31,8 +33,16 @@ _visitor = ContextVar("visitor_provider", default=None)
 
 
 @contextmanager
-def visitor_provider(key):
-    marker = _visitor.set(Endpoint(DEFAULT_BASE, DEFAULT_MODEL, key, "max_completion_tokens") if key else None)
+def visitor_provider(key, provider="openai"):
+    chosen = None
+    if key:
+        if provider == "gemini":
+            chosen = Endpoint(GEMINI_BASE, GEMINI_MODEL, key, "max_tokens")
+        elif provider == "openai":
+            chosen = Endpoint(DEFAULT_BASE, DEFAULT_MODEL, key, "max_completion_tokens")
+        else:
+            raise ValueError("Unknown visitor provider.")
+    marker = _visitor.set(chosen)
     try:
         yield
     finally:

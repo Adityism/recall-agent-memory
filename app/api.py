@@ -220,17 +220,20 @@ async def chat(sid: str, auth=Depends(authorized)):
 def supplied_key(request, owner):
     key = request.headers.get("X-Recall-Provider-Key")
     if key is None:
-        return None
+        return None, "openai"
     require(public_demo.enabled() and owner.w == public_demo.WORKSPACE,
             403, "Visitor API keys are only supported in the public demo.")
-    require(re.fullmatch(r"sk-[A-Za-z0-9_-]{16,512}", key), 422, "Enter a valid OpenAI API key.")
-    return key
+    provider = request.headers.get("X-Recall-Provider", "openai")
+    require(provider in ("openai", "gemini"), 422, "Choose OpenAI or Gemini.")
+    pattern = r"sk-[A-Za-z0-9_-]{16,512}" if provider == "openai" else r"(?!sk-)[A-Za-z0-9_.~+\/=-]{24,512}"
+    require(re.fullmatch(pattern, key), 422, "Enter a valid API key for the selected provider.")
+    return key, provider
 
 
 @app.post("/api/sessions/{sid}/messages")
 async def send(sid: str, turn: Turn, request: Request, auth=Depends(authorized)):
-    key = supplied_key(request, auth[1])
-    with visitor_provider(key):
+    key, provider = supplied_key(request, auth[1])
+    with visitor_provider(key, provider):
         return await submit(*auth, sid, turn, "live" if key else MODE)
 
 
@@ -282,17 +285,17 @@ async def run(rid: str, auth=Depends(authorized)):
 async def compare(rid: str, body: Compare, request: Request, auth=Depends(authorized)):
     r = get_run(*auth, rid)
     require(r["state"] == "complete", 409, "Finish the original run first.")
-    key = supplied_key(request, auth[1])
-    with visitor_provider(key):
+    key, provider = supplied_key(request, auth[1])
+    with visitor_provider(key, provider):
         return await submit(*auth, r["session"], Turn(text="compare", config=body.config), "live" if key else MODE, rid)
 
 
 @app.post("/api/runs/{rid}/resume")
 async def resume(rid: str, request: Request, auth=Depends(authorized)):
     run = get_run(*auth, rid)
-    key = supplied_key(request, auth[1])
+    key, provider = supplied_key(request, auth[1])
     require(run.get("mode") == ("live" if key else MODE), 409, "Restore the original run mode before resuming.")
-    with visitor_provider(key):
+    with visitor_provider(key, provider):
         acquire(*auth, rid)
         return await execute(*auth, rid)
 

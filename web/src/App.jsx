@@ -56,9 +56,11 @@ function App() {
   const [guide, showGuide] = useState(false),
     [publicDemo, setPublicDemo] = useState(false),
     [liveKey, setLiveKey] = useState(false),
+    [providerChoice, setProviderChoice] = useState("gemini"),
+    [activeProvider, setActiveProvider] = useState(""),
     [modelSettings, setModelSettings] = useState(false);
   const live = home?.mode === "live" || liveKey;
-  function clearKey() { setProviderKey(""); setLiveKey(false); }
+  function clearKey() { setProviderKey(""); setLiveKey(false); setActiveProvider(""); }
   function prepareExample(text, scope) {
     if (busy) return;
     go("Chat");
@@ -371,7 +373,7 @@ function App() {
             {live ? "Live model" : "Offline demo"}
           </div>
           {publicDemo && <button className="guide-open" disabled={busy} onClick={() => setModelSettings(true)}>
-            {liveKey ? "API key connected" : "Connect API key"}
+            {liveKey ? (activeProvider === "gemini" ? "Gemini connected" : "OpenAI connected") : "Connect API key"}
           </button>}
           <button
             className="guide-open"
@@ -467,13 +469,22 @@ function App() {
       {modelSettings && <Modal title="Model settings" close={() => setModelSettings(false)}>
         <form className="stack" onSubmit={(e) => {
           e.preventDefault();
-          setProviderKey(e.target.providerKey.value.trim());
+          setProviderKey(e.target.providerKey.value.trim(), providerChoice);
+          setActiveProvider(providerChoice);
           setLiveKey(true);
           setModelSettings(false);
         }}>
-          <p>Use your own OpenAI key to run live inference with GPT-4.1 mini. Your provider bills you; offline mode is free.</p>
-          <label>OpenAI API key<input name="providerKey" type="password" autoComplete="off" placeholder="sk-…" pattern="sk-[A-Za-z0-9_\-]{16,512}" required /></label>
-          <small>The key is held only in this tab's memory and sent through the HTTPS backend to OpenAI on live requests. It is not saved. Use a restricted key and do not submit confidential information.</small>
+          <p>Choose a provider and use your own API key. Offline mode remains free.</p>
+          <label>Model provider
+            <select value={providerChoice} onChange={(e) => setProviderChoice(e.target.value)}>
+              <option value="gemini">Google Gemini · 3.1 Flash-Lite</option>
+              <option value="openai">OpenAI · GPT-4.1 mini</option>
+            </select>
+          </label>
+          <label>{providerChoice === "gemini" ? "Gemini API key" : "OpenAI API key"}
+            <input key={providerChoice} name="providerKey" type="password" autoComplete="off" placeholder={providerChoice === "gemini" ? "Enter your Google AI Studio key" : "sk-…"} minLength={24} maxLength={512} required />
+          </label>
+          <small>{providerChoice === "gemini" ? "Gemini supports free-tier usage subject to Google’s limits." : "OpenAI usage is billed to your provider account."} The key stays in tab memory and passes through the HTTPS backend only to the selected provider. It is never saved by Recall. Do not submit confidential information.</small>
           <button className="primary" type="submit">Use live AI</button>
           <button type="button" onClick={() => { clearKey(); setModelSettings(false); }}>Use offline demo</button>
         </form>

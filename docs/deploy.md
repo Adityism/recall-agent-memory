@@ -81,8 +81,8 @@ After building the image, run `uv run --frozen bash tests/container.sh` for the 
 that database and lets visitors launch an isolated, eight-hour guest session without an
 access key. Guests share the immutable fictional policy corpus, not each other's chats,
 preferences or runs. The server limits guest sessions and writes to bound demo storage.
-Never use this mode with a real workspace or confidential data. Live mode is opt-in: guests may enter their own OpenAI API key in the app. The key is
+Never use this mode with a real workspace or confidential data. Live mode is opt-in: guests may enter their own Google Gemini or OpenAI API key in the app. The key is
 kept in browser memory only, forwarded via HTTPS for individual inference requests, and
-never saved in the database. The destination and model are fixed to OpenAI GPT-4.1 mini.
+never saved in the database. The destination and model are fixed to a selected provider: Gemini 3.1 Flash-Lite or OpenAI GPT-4.1 mini.
 No shared server API credential is required. Free hosting may sleep and reset the SQLite
 database on restart; persistent storage requires a separate deployment decision.

@@ -12,7 +12,7 @@ Recall is a local-first reference implementation and evaluation suite for tempor
 
 [**Open Recall in your browser**](https://recall-agent-memory.onrender.com/). Launch a private, temporary demo workspace with no signup or API key. Ask a policy question, inspect citations, modify scoped preferences, and compare retrieval strategies.
 
-For live model inference, select **Connect API key** and enter your own OpenAI key. Keys are held in tab memory, forwarded through the HTTPS backend only for inference, and not stored by Recall. Provider charges are billed to your account. Use a restricted key and fictional data only.
+For live model inference, select **Connect API key** and choose Google Gemini (3.1 Flash-Lite) or OpenAI (GPT-4.1 mini), and enter your own API key. Keys are held in tab memory, forwarded through the HTTPS backend only for inference, and not stored by Recall. Gemini has a free tier subject to usage limits; your chosen provider handles any charges. Use a restricted key and fictional data only.
 
 The free hosting instance may take about a minute to wake up and demo data may reset. The published benchmark results remain offline simulations.
 
