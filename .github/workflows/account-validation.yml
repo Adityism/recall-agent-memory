@@ -1,0 +1,29 @@
+name: Account workspace validation
+on:
+  push:
+    branches: [account-workspace]
+permissions:
+  contents: read
+jobs:
+  account-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install uv==0.13.9
+      - run: make install
+      - name: Format and show patch
+        run: |
+          cd web
+          npx prettier --write src review
+          cd ..
+          echo 'BEGIN_FORMAT_PATCH'
+          git diff --binary | base64 -w 120
+          echo 'END_FORMAT_PATCH'
+      - run: npm run build --prefix web
+      - run: uv run --frozen pytest -q tests/test_accounts.py tests/test_public_demo.py tests/test_core.py tests/test_boundaries.py
