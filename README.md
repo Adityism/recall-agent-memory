@@ -4,7 +4,7 @@
 
 Recall is a local-first reference implementation and evaluation suite for temporal retrieval, scoped memory, and evidence-grounded answers. It explores why conventional retrieval can fail even when the correct document appears in the search results.
 
-[Architecture](docs/ARCHITECTURE.md) · [Interactive explorer](docs/index.html) · [Research report](docs/report.pdf) · [Quick start](docs/SETUP.md)
+[Architecture](docs/ARCHITECTURE.md) · [Live interactive explorer](https://adityism.github.io/recall-agent-memory/) · [Research report](docs/report.pdf) · [Quick start](docs/SETUP.md)
 
 ![Recall answering a two-date question with source citations and an execution trace](docs/images/desktop.png)
 
@@ -52,7 +52,7 @@ flowchart TD
 
 **Python 3.12 · FastAPI · React · SQLite / FTS5 · MCP · Optional LLM integration**
 
-The application controls permissions, dates, tools and durable state. A rule-based or opt-in model proposes the answer; the verifier determines which claims are supported. [Read the technical design →](docs/ARCHITECTURE.md)
+The application controls permissions, dates, tools and durable state. A rule-based or opt-in model proposes the answer; the verifier determines which claims are supported. [Read the technical design](docs/ARCHITECTURE.md)
 
 ## Evaluation
 
@@ -78,7 +78,9 @@ The archived experiment contains 96 held-out synthetic scenarios, evaluated acro
 
 ### Explore the cases
 
-Open the [research explorer](docs/index.html), use GitHub's **Download raw file** button, and open the downloaded HTML locally. Compare two strategies across 96 recorded cases and examine evidence, outputs and failed criteria. It requires no API key or external services.
+[Launch the interactive benchmark explorer](https://adityism.github.io/recall-agent-memory/). Compare two strategies across 96 recorded cases, inspect citations and see exactly which grading criteria passed or failed. This read-only demo runs in your browser, with no API key or backend required.
+
+Prefer to run it offline? [Download the explorer HTML](docs/index.html) using GitHub's Download raw file button.
 
 <details>
 <summary>See why a static retrieval answer was blocked</summary>
@@ -120,12 +122,12 @@ The public portfolio includes the aggregate tables and public first-trial replay
 
 | Path | Purpose |
 |---|---|
-| [app/](app/) | Agent controller, memory, retrieval, and claim verification |
-| [web/](web/) | React application and walkthrough |
-| [bench/](bench/) | Synthetic corpus, frozen split, grading and evaluation |
-| [experiments/](experiments/) | Archived aggregate results and study configuration |
-| [tests/](tests/) | Regression, isolation, recovery and browser checks |
-| [docs/](docs/) | Technical design, research and demo assets |
+| [app/](https://github.com/Adityism/recall-agent-memory/tree/main/app) | Agent controller, memory, retrieval, and claim verification |
+| [web/](https://github.com/Adityism/recall-agent-memory/tree/main/web) | React application and walkthrough |
+| [bench/](https://github.com/Adityism/recall-agent-memory/tree/main/bench) | Synthetic corpus, frozen split, grading and evaluation |
+| [experiments/](https://github.com/Adityism/recall-agent-memory/tree/main/experiments) | Archived aggregate results and study configuration |
+| [tests/](https://github.com/Adityism/recall-agent-memory/tree/main/tests) | Regression, isolation, recovery and browser checks |
+| [docs/](https://github.com/Adityism/recall-agent-memory/tree/main/docs) | Technical design, research and demo assets |
 
 ## What's next
 
