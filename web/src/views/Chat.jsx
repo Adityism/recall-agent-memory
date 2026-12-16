@@ -243,30 +243,53 @@ function Chat({
               {kind === "research" ? (
                 <Suggestions pick={prepareExample} />
               ) : (
-                <div className="welcome-actions">
+                <div
+                  className="welcome-actions"
+                  role="group"
+                  aria-label="Start a conversation"
+                >
                   <button
-                    className="border"
+                    type="button"
+                    className="starter-card"
                     onClick={() =>
-                      setDraft(
+                      prepareExample(
                         "Who approves spending now? Who approved it on February 20?",
+                        "general",
                       )
                     }
                   >
-                    <ShieldCheck /> Verify a policy change
+                    <ShieldCheck aria-hidden="true" />
+                    <span>
+                      <b>Verify a change</b>
+                      <small>Compare current and past policy</small>
+                    </span>
                   </button>
                   <button
-                    className="border"
-                    onClick={() =>
-                      setDraft("Remember that I prefer Python examples.")
-                    }
+                    type="button"
+                    className="starter-card"
+                    onClick={() => {
+                      setDraft("Remember that I prefer Python examples.");
+                      requestAnimationFrame(() =>
+                        document.getElementById("message")?.focus(),
+                      );
+                    }}
                   >
-                    <Brain /> Save a preference
+                    <Brain aria-hidden="true" />
+                    <span>
+                      <b>Remember my preferences</b>
+                      <small>Personalize future answers</small>
+                    </span>
                   </button>
                   <button
-                    className="border"
+                    type="button"
+                    className="starter-card"
                     onClick={() => setChatKind("research")}
                   >
-                    <Sparkles /> Research workspace
+                    <Sparkles aria-hidden="true" />
+                    <span>
+                      <b>Explore research</b>
+                      <small>Try evidence-backed questions</small>
+                    </span>
                   </button>
                 </div>
               )}
