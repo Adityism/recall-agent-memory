@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS personal_facts (
   w TEXT, u TEXT, id TEXT, fact TEXT NOT NULL, created INTEGER NOT NULL,
   PRIMARY KEY(w,u,id), FOREIGN KEY(w,u) REFERENCES accounts
 );
+CREATE TABLE IF NOT EXISTS context_receipts (
+  w TEXT, u TEXT, message TEXT, payload TEXT NOT NULL,
+  PRIMARY KEY(w,u,message), FOREIGN KEY(w,u,message) REFERENCES messages
+);
 CREATE TABLE IF NOT EXISTS auth_attempts (
   bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL
 );

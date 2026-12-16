@@ -18,6 +18,7 @@ import {
   LoaderCircle,
   Menu,
   CircleHelp,
+  Settings,
 } from "lucide-react";
 import { api, setProviderKey } from "./lib/api.js";
 import { Icon, Login, Brand, Modal } from "./components/Common.jsx";
@@ -43,10 +44,11 @@ function App() {
     [page, setPage] = useState("Chat");
   const [sid, chat] = useState(""),
     [messages, show] = useState([]),
+    [pending, setPending] = useState(null),
     [docs, sources] = useState([]),
     [doc, inspect] = useState(null);
   const [id, select] = useState(""),
-    [inspector, right] = useState(innerWidth >= 1060),
+    [inspector, right] = useState(false),
     [nav, left] = useState(innerWidth >= 810);
   const [runs, list] = useState([]),
     [current, choose] = useState(null),
@@ -56,7 +58,7 @@ function App() {
   const [guide, showGuide] = useState(false),
     [publicDemo, setPublicDemo] = useState(false),
     [accountMode, setAccountMode] = useState(false),
-    [chatKind, setChatKind] = useState("conversation"),
+    [chatKind, setChatKind] = useState("auto"),
     [profileOpen, setProfileOpen] = useState(false),
     [liveKey, setLiveKey] = useState(false),
     [providerChoice, setProviderChoice] = useState("gemini"),
@@ -119,6 +121,7 @@ function App() {
     list(rs);
     chat(key);
     setHome(h);
+    if (!h.account && innerWidth >= 1060) right(true);
     if (h.account) {
       setAccountMode(true);
       setProviderChoice(h.provider || "gemini");
@@ -135,7 +138,7 @@ function App() {
     task(() => refresh());
     const resize = () => {
       left(innerWidth >= 810);
-      right(innerWidth >= 1060);
+      if (innerWidth < 1060) right(false);
     };
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
@@ -166,7 +169,7 @@ function App() {
     setPage("Compare runs");
     choose(r);
     second(null);
-    if (!live) runCompare("B2", r);
+    if (r.mode !== "live") runCompare("B2", r);
   }
   function runCompare(config, r = current) {
     if (busy) return;
@@ -182,33 +185,39 @@ function App() {
       await refresh(dest);
       setWorkflow("general");
       setDraft("");
-      if (!key) setChatKind(home.account ? "conversation" : "research");
+      if (!key) { setChatKind(home.account ? "auto" : "research"); if (home.account) right(false); }
     });
   }
-  function send(turn) {
-    return task(async () => {
-      let dest = sid || (await api("sessions", {})).id;
-      if (
-        home.account &&
-        chatKind === "conversation" &&
-        !turn.known_at &&
-        !turn.valid_at &&
-        !turn.research
-      ) {
-        await api("sessions/" + dest + "/conversation", { text: turn.text });
-        await refresh(dest);
+  async function send(turn) {
+    if (busy) return false;
+    setPending(turn.text);
+    const request_id = crypto.randomUUID().replaceAll("-", "");
+    let accepted = false;
+    const ok = await task(async () => {
+      const dest = sid || (await api("sessions", {})).id;
+      const personLookup = home.account && chatKind === "research" && /^who is [a-z][a-z .'-]{0,40}\??$/i.test(turn.text);
+      if (home.account && ((chatKind !== "research" || turn.force_general) && !turn.research || personLookup)) {
+        const r = await api("sessions/" + dest + "/conversation", {
+          text: turn.text,
+          route: personLookup ? "workspace" : chatKind === "auto" && !turn.force_general ? "auto" : "general",
+          workflow: turn.workflow || "general",
+          use_memory: turn.use_memory !== false,
+          request_id,
+        });
+        accepted = true;
+        await refresh(dest, r.id);
         return;
       }
-      const { research, ...researchTurn } = turn;
+      const { research, use_memory, force_general, ...researchTurn } = turn;
       const r = await api("sessions/" + dest + "/messages", {
         ...researchTurn,
-        request_id: Array.from(
-          crypto.getRandomValues(new Uint8Array(16)),
-          (v) => v.toString(16).padStart(2, "0"),
-        ).join(""),
+        request_id,
       });
+      accepted = true;
       await refresh(dest, r.id);
     });
+    setPending(null);
+    return ok || accepted;
   }
   const resume = (key) =>
     task(async () => {
@@ -243,7 +252,7 @@ function App() {
         accountSubmit={(signup, values) =>
           task(async () => {
             await api(signup ? "account/register" : "account/login", values);
-            setChatKind("conversation");
+            setChatKind("auto");
             await refresh();
           })
         }
@@ -424,42 +433,20 @@ function App() {
               <b>{page}</b>
             )}
           </div>
-          <div className="mode row">
-            <i />
-            {live ? "Live model" : "Offline research"}
-          </div>
           {(publicDemo || home.account) && (
-            <button
-              className="guide-open"
-              disabled={busy}
-              onClick={() => setModelSettings(true)}
-            >
-              {home.provider
-                ? home.provider === "gemini"
-                  ? "Gemini"
-                  : "OpenAI"
-                : liveKey
-                  ? activeProvider === "gemini"
-                    ? "Gemini"
-                    : "OpenAI"
-                  : "Connect API key"}
-            </button>
+            <Icon title="Settings" onClick={() => setModelSettings(true)} extra={!live ? "connect-indicator" : ""}>
+              <Settings />
+            </Icon>
           )}
-          <button
-            className="guide-open"
-            aria-label="Quick guide"
-            title="Quick guide"
-            onClick={() => showGuide(true)}
-            disabled={busy}
-          >
+          <Icon title="Quick guide" onClick={() => showGuide(true)}>
             <CircleHelp />
-            <span>Guide</span>
-          </button>
+          </Icon>
           {isChat && (
             <>
               <span className="sep" />
               <Icon
                 title="Toggle inspector"
+                disabled={!active}
                 extra={inspector ? "toggled" : ""}
                 onClick={() => right(!inspector)}
               >
@@ -484,6 +471,7 @@ function App() {
                 {...{
                   prepareExample,
                   messages,
+                  pending,
                   send,
                   busy,
                   resume,
@@ -503,7 +491,7 @@ function App() {
                   setDraft,
                 }}
               />
-              {inspector && (kind === "research" || active) && (
+              {inspector && active && (
                 <>
                   <button
                     className="backdrop inspector-back"

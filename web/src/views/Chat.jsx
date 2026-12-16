@@ -16,6 +16,9 @@ import {
   ArrowRight,
   LoaderCircle,
   GitBranch,
+  ShieldCheck,
+  Sparkles,
+  Brain,
 } from "lucide-react";
 import { date, cap, workflows } from "../lib/format.js";
 import { Icon, Modal } from "../components/Common.jsx";
@@ -37,21 +40,24 @@ function Composer({
   setChatKind,
   account,
 }) {
+  const [remember, setRemember] = useState(true);
   const [settings, show] = useState(false),
     [opts, set] = useState({ fault: "none" });
   const active = opts.known_at || opts.valid_at || opts.fault !== "none";
   const submit = async (e) => {
     e.preventDefault();
     if (busy || !draft.trim()) return;
+    const text = draft.trim();
+    setDraft("");
+    set({ fault: "none" });
     let ok = await send({
-      text: draft.trim(),
+      text,
       workflow,
+      use_memory: remember,
       ...(kind === "research" ? { ...opts, research: true } : {}),
     });
-    if (ok) {
-      setDraft("");
-      set({ fault: "none" });
-    }
+    if (!ok) setDraft((current) => current || text);
+
   };
   return (
     <div className="compose-wrap">
@@ -90,9 +96,15 @@ function Composer({
               value={kind}
               onChange={(e) => setChatKind(e.target.value)}
             >
+              <option value="auto">Auto</option>
               <option value="conversation">General chat</option>
               <option value="research">Verified research</option>
             </select>
+          )}
+          {account && kind !== "research" && (
+            <button className={"memory-switch " + (remember ? "memory-on" : "")} type="button" onClick={() => setRemember(!remember)} aria-pressed={remember} title="Use relevant saved memories for general chat">
+              <Brain /> <span>Memory {remember ? "on" : "off"}</span>
+            </button>
           )}
           {kind === "research" && (
             <>
@@ -134,7 +146,7 @@ function Composer({
         <CalendarDays />
         {kind === "research"
           ? "Workspace date · " + date(clock)
-          : "General model responses are not evidence-verified."}
+          : "Recall can make mistakes. Check important information."}
         <span>Enter to send · Shift + Enter for a new line</span>
       </div>
       {settings && (
@@ -177,6 +189,7 @@ function Composer({
 }
 function Chat({
   messages,
+  pending,
   prepareExample,
   send,
   busy,
@@ -199,12 +212,12 @@ function Chat({
     [copied, copy] = useState("");
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, busy]);
+  }, [messages.length, pending]);
   return (
     <div className="chat">
       <div className="scroll">
         <div className="thread">
-          {!messages.length && !busy && (
+          {!messages.length && !pending && (
             <div className="welcome">
               <img alt="" src="/mark.svg" />
               <h1>
@@ -217,7 +230,7 @@ function Chat({
                   ? "Explore a policy, verify evidence, or set a preference."
                   : "What would you like to work on today?"}
               </p>
-              {kind === "conversation" && home.account && !home.provider && (
+              {kind !== "research" && home.account && !home.provider && (
                 <button className="border" onClick={connectModel}>
                   Connect Gemini or OpenAI
                 </button>
@@ -226,23 +239,17 @@ function Chat({
                 <Suggestions pick={prepareExample} />
               ) : (
                 <div className="welcome-actions">
-                  <button
-                    className="border"
-                    onClick={() => setDraft("Help me plan my day.")}
-                  >
-                    Plan my day
+                  <button className="border" onClick={() => setDraft("Who approves spending now? Who approved it on February 20?")}>
+                    <ShieldCheck /> Verify a policy change
                   </button>
-                  <button
-                    className="border"
-                    onClick={() => setDraft("Explain a topic in simple terms.")}
-                  >
-                    Explore an idea
+                  <button className="border" onClick={() => setDraft("Remember that I prefer Python examples.")}>
+                    <Brain /> Save a preference
                   </button>
                   <button
                     className="border"
                     onClick={() => setChatKind("research")}
                   >
-                    Explore verified research
+                    <Sparkles /> Research workspace
                   </button>
                 </div>
               )}
@@ -371,6 +378,26 @@ function Chat({
                     ) : (
                       <>
                         <MessageText text={m.response || ""} />
+                        {m.receipt && <details className="context-receipt">
+                          <summary><Brain /> {m.receipt.route === "workspace" ? "Source receipt" : "Context receipt"}</summary>
+                          {m.receipt.route === "workspace" ? <div className="receipt-links">
+                            <p>Direct lookup in the fictional workspace. No model inference was used.</p>
+                            {m.receipt.source_ids.map((id) => <button className="link" key={id} onClick={() => open(id)}>{id} <ArrowRight /></button>)}
+                          </div> : <>
+                            <p>{m.receipt.history} prior turns · {m.receipt.fact_ids.length} saved memories included · {m.receipt.withheld} withheld</p>
+                            {!m.receipt.memory_enabled && <p>Saved memory was off for this answer. Chat history was still available.</p>}
+                            {m.receipt.fact_ids.map((id) => <div className="receipt-fact" key={id}>{home.facts?.find((f) => f.id === id)?.fact || "Memory removed"}</div>)}
+                            {m.receipt.styles.map((style) => <div className="receipt-fact" key={style.scope}>{style.scope}: {style.style}</div>)}
+                            <p>Records selected context, not hidden reasoning. General answers are not evidence-verified.</p>
+                            {m.receipt.memory_enabled && <button className="link" disabled={busy} onClick={() => send({ text: m.text, workflow: "general", use_memory: false, force_general: true })}>Ask again without saved memory <ArrowRight /></button>}
+                          </>}
+                        </details>}
+                        <div className="actions row">
+                          <Icon title="Copy answer" onClick={async () => {try {await navigator.clipboard.writeText(m.response || ""); copy(m.id); setTimeout(() => copy(""), 1700);} catch {copy("error-" + m.id);}}}>
+                            {copied === m.id ? <Check /> : <Copy />}
+                          </Icon>
+                          {copied === "error-" + m.id && <small>Copy unavailable</small>}
+                        </div>
                         {m.response?.includes("style") ||
                         m.response?.includes("Confirm") ? (
                           <button className="link" onClick={() => go("Memory")}>
@@ -384,12 +411,13 @@ function Chat({
               </div>
             );
           })}
-          {busy && (
-            <div className="row muted" role="status">
-              <LoaderCircle className="spin" />
-              Working…
+          {pending && <div className="turn pending-turn">
+            <div className="question"><div>{pending}</div></div>
+            <div className="assistant">
+              <div className="row answer-head"><img alt="" src="/mark.svg" /><b>Recall</b></div>
+              <div className="reply pending-reply" role="status"><span className="pulse-dot" /> Preparing an answer…</div>
             </div>
-          )}
+          </div>}
           <div ref={end} />
         </div>
       </div>

@@ -27,7 +27,7 @@ from .domain import Turn, Strict, Style, Config, TODAY
 from .provider import endpoint, visitor_provider
 from .harness import submit, execute, acquire
 from .evidence import Reads
-from . import public_demo, accounts, model
+from . import public_demo, accounts, model, context
 from .storage import message, uid, atomic
 from .domain import candidate
 
@@ -224,12 +224,23 @@ async def chat(sid: str, auth=Depends(authorized)):
         "SELECT id,text,response,created FROM messages WHERE w=? AND u=? AND session=? ORDER BY rowid",
         (*p.key, sid),
     ).fetchall()
+    receipts = {}
+    if accounts.enabled():
+        receipts = {r["message"]: json.loads(r["payload"]) for r in db.execute(
+            "SELECT c.message,c.payload FROM context_receipts c JOIN messages m ON c.w=m.w AND c.u=m.u AND c.message=m.id WHERE c.w=? AND c.u=? AND m.session=?",
+            (*p.key, sid),
+        ).fetchall()}
+    run_groups = {}
+    for row in db.execute(
+        "SELECT id,state,created,session,message,checkpoint FROM runs WHERE w=? AND u=? AND session=? ORDER BY rowid",
+        (*p.key, sid),
+    ).fetchall():
+        checkpoint = json.loads(row.pop("checkpoint"))
+        run_groups.setdefault(row["message"], []).append({**row, **checkpoint})
     for m in messages:
-        rows = db.execute(
-            "SELECT id FROM runs WHERE w=? AND u=? AND message=? ORDER BY rowid",
-            (*p.key, m["id"]),
-        ).fetchall()
-        m["runs"] = [get_run(db, p, r["id"]) for r in rows]
+        if m["id"] in receipts:
+            m["receipt"] = receipts[m["id"]]
+        m["runs"] = run_groups.get(m["id"], [])
     return messages
 
 
@@ -304,16 +315,19 @@ async def compare(rid: str, body: Compare, request: Request, auth=Depends(author
     r = get_run(*auth, rid)
     require(r["state"] == "complete", 409, "Finish the original run first.")
     key, provider = supplied_key(request, auth[1], auth[0])
-    with visitor_provider(key, provider):
-        return await submit(*auth, r["session"], Turn(text="compare", config=body.config), "live" if key else MODE, rid)
+    mode = r.get("mode", MODE)
+    require(mode != "live" or key or MODE == "live", 409, "Reconnect the original model provider.")
+    with visitor_provider(key if mode == "live" else None, provider):
+        return await submit(*auth, r["session"], Turn(text="compare", config=body.config), mode, rid)
 
 
 @app.post("/api/runs/{rid}/resume")
 async def resume(rid: str, request: Request, auth=Depends(authorized)):
     run = get_run(*auth, rid)
     key, provider = supplied_key(request, auth[1], auth[0])
-    require(run.get("mode") == ("live" if key else MODE), 409, "Restore the original run mode before resuming.")
-    with visitor_provider(key, provider):
+    mode = run.get("mode", MODE)
+    require(mode != "live" or key or MODE == "live", 409, "Restore the original run mode before resuming.")
+    with visitor_provider(key if mode == "live" else None, provider):
         acquire(*auth, rid)
         return await execute(*auth, rid)
 
@@ -339,6 +353,10 @@ class Fact(Strict):
 
 class Conversation(Strict):
     text: str = Field(min_length=1, max_length=8000)
+    route: Literal["auto", "general", "workspace"] = "general"
+    use_memory: bool = True
+    workflow: Literal["general", "finance", "engineering", "legal"] = "general"
+    request_id: str | None = Field(None, pattern=r"^[a-zA-Z0-9_-]{10,64}$")
 
 
 class ProfileName(Strict):
@@ -410,27 +428,63 @@ async def general_conversation(sid: str, body: Conversation, auth=Depends(author
     db, p = auth
     owned(db, p, "sessions", sid)
     text = body.text
+    mid = body.request_id or uid()
+    existing = db.execute("SELECT session,text FROM messages WHERE w=? AND u=? AND id=?", (*p.key, mid)).fetchone()
+    if existing:
+        require(existing["session"] == sid and existing["text"] == text, 409, "Request already belongs to another message.")
+        return {"ok": True}
     # Exact preference commands remain handled by the existing scoped memory engine.
-    if len(text) <= 900 and candidate(text):
-        return await submit(db, p, sid, Turn(text=text), "offline")
+    if len(text) <= 900 and candidate(text) and re.search(r"\b(?:always|default|remember|prefer|from now|every time|going forward)\b", text, re.IGNORECASE):
+        return await submit(db, p, sid, Turn(text=text, request_id=body.request_id, workflow=body.workflow), "offline")
     if text.lower().startswith("remember that "):
         with atomic(db):
             accounts.add_fact(db, p, text[14:])
-            message(db, p, sid, text, "Personal memory", uid(), "Saved to your personal memory.")
+            message(db, p, sid, text, "Personal memory", mid, "Saved to your personal memory.")
         return {"ok": True}
+    if body.route == "auto" and context.policy_question(text):
+        result = await submit(db, p, sid, Turn(text=text, workflow=body.workflow, request_id=body.request_id), "offline")
+        return result
+    # A named-person lookup after verified research uses actual sample sources, not model guesses.
+    person = re.fullmatch(r"who is ([A-Za-z][A-Za-z .'-]{0,40})[?]?", text.strip(), re.IGNORECASE)
+    if body.route in ("auto", "workspace") and person:
+        recent = db.execute("SELECT id FROM runs WHERE w=? AND u=? AND session=? AND state='complete' ORDER BY rowid DESC LIMIT 1", (*p.key, sid)).fetchone()
+        if recent or body.route == "workspace":
+            docs = [d for d in Reads(db, p, date.fromisoformat(TODAY)).records() if d.person.lower() == person.group(1).strip().lower() and d.authority > 0]
+            if docs:
+                answer = "In the fictional Recall workspace, " + docs[0].person + " appears in these authoritative policy records:\n\n" + "\n".join(
+                    f"- {d.label} ({d.version}): effective {d.start.isoformat()}; {d.excerpt}" for d in docs
+                ) + "\n\nThis describes the recorded policies, not necessarily who approves today."
+                receipt = {"route": "workspace", "source_ids": [d.id for d in docs], "history": 0, "fact_ids": [], "styles": [], "withheld": 0, "memory_enabled": False}
+                with atomic(db):
+                    message(db, p, sid, text, text[:48], mid, answer)
+                    db.execute("INSERT INTO context_receipts VALUES(?,?,?,?)", (*p.key, mid, json.dumps(receipt)))
+                return {"ok": True}
+        if body.route == "workspace":
+            with atomic(db):
+                message(db, p, sid, text, text[:48], mid, "No authorized sample policy record matched that person. I cannot verify their role.")
+                db.execute("INSERT INTO context_receipts VALUES(?,?,?,?)", (*p.key, mid, json.dumps({"route": "workspace", "source_ids": [], "history": 0, "fact_ids": [], "styles": [], "withheld": 0, "memory_enabled": False})))
+            return {"ok": True}
+    require(body.route != "workspace", 422, "Ask a named-person question or use the verified research engine.")
     key, provider = accounts.model_key(db, p)
     require(key, 422, "Connect your Gemini or OpenAI key before using general chat.")
     history = db.execute("""SELECT text,response FROM messages WHERE w=? AND u=? AND session=?
         AND response IS NOT NULL ORDER BY rowid DESC LIMIT 12""", (*p.key, sid)).fetchall()[::-1]
-    facts = [f["fact"] for f in accounts.facts(db, p)][:30]
-    styles = [{"scope": v["scope"], "style": v["style"]} for v in memories(db, p) if v["status"] == "active"]
+    all_facts = accounts.facts(db, p)
+    chosen = context.select_facts(text, all_facts, body.use_memory)
+    facts = [f["fact"] for f in chosen]
+    styles = [{"scope": v["scope"], "style": v["style"]} for v in memories(db, p)
+              if body.use_memory and v["status"] == "active" and v["scope"] in ("global", body.workflow)]
+    receipt = {"route": "general", "fact_ids": [f["id"] for f in chosen],
+               "withheld": len(all_facts) - len(chosen), "history": len(history),
+               "styles": styles, "memory_enabled": body.use_memory}
     try:
         with visitor_provider(key, provider):
             answer = await model.converse(text, history, facts, styles)
     except model.ProviderError:
         require(False, 502, "The model provider could not respond. Check its key, quota and availability.")
     with atomic(db):
-        message(db, p, sid, text, text[:48], uid(), answer)
+        message(db, p, sid, text, text[:48], mid, answer)
+        db.execute("INSERT INTO context_receipts VALUES(?,?,?,?)", (*p.key, mid, json.dumps(receipt)))
     return {"ok": True}
 
 dist = Path(__file__).resolve().parents[1] / "web/dist"

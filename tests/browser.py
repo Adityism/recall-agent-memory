@@ -23,11 +23,28 @@ def run(url, artifacts):
                 artifacts.mkdir(parents=True, exist_ok=True)
                 p.screenshot(path=str(artifacts / (label + ".png")))
 
+        optimistic_checked = False
+
         def send(text):
+            nonlocal optimistic_checked
             box = p.get_by_role("textbox", name="Message")
             box.fill(text)
-            click("Send message")
+            if not optimistic_checked:
+                held = []
+                pattern = "**/api/sessions/*/messages"
+                p.route(pattern, lambda route: held.append(route))
+                with p.expect_request(pattern):
+                    click("Send message")
+                expect(box).to_have_value("")
+                expect(p.locator(".pending-turn .question")).to_contain_text(text)
+                assert len(held) == 1
+                held[0].continue_()
+                p.unroute(pattern)
+                optimistic_checked = True
+            else:
+                click("Send message")
             expect(box).to_have_value("")
+            expect(p.locator(".pending-turn")).to_have_count(0)
 
         def fresh():
             click("New chat")

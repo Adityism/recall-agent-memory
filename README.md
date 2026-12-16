@@ -12,14 +12,21 @@ Recall is an account-based AI workspace built around temporal retrieval, scoped 
 
 ## Try the application
 
-[**Open Recall in your browser**](https://recall-agent-memory.onrender.com/). The account workspace supports private profiles, conversations and personal memory. It has two distinct modes:
+[**Open Recall in your browser**](https://recall-agent-memory.onrender.com/). The account workspace supports private profiles, conversations and personal memory. It has three modes:
 
-- **General chat:** use your own Gemini or OpenAI key for open-ended conversation. Explicit saved facts and scoped preferences can personalize replies. General responses are not independently evidence-verified.
+- **Auto (default):** route recognized approval questions to the offline evidence verifier, not the language model. After a verified run, a named-person lookup uses authorized policy records. Other questions use the configured model.
+- **General chat:** use your own Gemini or OpenAI key for open-ended conversation. Relevant explicit saved facts and applicable scoped preferences can personalize replies. General responses are not independently evidence-verified.
 - **Verified research:** inspect the fictional workplace policy corpus, resolve which policy applied on a given date, validate citations, and compare runs. The offline engine remains available without a model key.
 
 Model credentials are encrypted on the server with a separate deployment secret; the app never returns the stored key to the browser. Each user's chat and memory are isolated. The free hosting instance may take about a minute to wake, and providers apply their own quotas and costs. The archived benchmark results remain offline simulations.
 
 [Account deployment and implementation boundaries](docs/account-deployment.md).
+
+## Inspectable context receipts
+
+Recall records which saved facts entered each general conversation prompt, how many were withheld, which scoped preferences applied and how many prior turns were supplied. Open **Context receipt** below an answer to inspect this record, or ask again without saved memory. This is an auditable context-selection record, not a claim about the model's internal reasoning.
+
+The current selection mechanism is deliberately simple: bounded lexical overlap over explicitly saved personal facts. The user can disable it per turn; chat history still remains available. The system does not claim to detect all relevant memories or prove that a model used a supplied fact.
 
 ## Why this matters
 

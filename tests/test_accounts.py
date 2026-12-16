@@ -15,7 +15,7 @@ def test_private_accounts_and_persistence(tmp_path, monkeypatch):
     password = "a-long-test-password"
 
     async def reply(text, history, facts, styles):
-        assert "I like Python" in facts
+        assert facts == (["I like Python"] if "Python" in text and "without" not in text else [])
         return "Let's work on Python."
 
     monkeypatch.setattr(model, "converse", reply)
@@ -33,9 +33,28 @@ def test_private_accounts_and_persistence(tmp_path, monkeypatch):
         assert b.get("/api/home").json()["facts"] == []
         assert b.get("/api/home").json()["provider"] is None
         assert a.post(f"/api/sessions/{sid}/conversation", headers=headers, json={
-            "text": "What should I work on?"
+            "text": "What should I work on in Python?", "route": "auto"
         }).status_code == 200
         assert "Let's work on Python." in a.get(f"/api/sessions/{sid}").text
+        receipt = a.get(f"/api/sessions/{sid}").json()[-1]["receipt"]
+        assert receipt["route"] == "general" and len(receipt["fact_ids"]) == 1
+        assert a.post("/api/account/facts", headers=headers, json={"text": "I enjoy tennis"}).status_code == 200
+        assert a.post(f"/api/sessions/{sid}/conversation", headers=headers, json={
+            "text": "Explain Python without personalization", "route": "general", "use_memory": False,
+            "request_id": "test-receipt-1234"
+        }).status_code == 200
+        receipt = a.get(f"/api/sessions/{sid}").json()[-1]["receipt"]
+        assert receipt["fact_ids"] == [] and receipt["withheld"] == 2 and not receipt["memory_enabled"]
+        assert a.post(f"/api/sessions/{sid}/conversation", headers=headers, json={
+            "text": "Who approves spending now? Who approved it on February 20?", "route": "auto"
+        }).status_code == 200
+        run = a.get(f"/api/sessions/{sid}").json()[-1]["runs"][0]
+        assert run["check"] == "verified"
+        assert a.post(f"/api/sessions/{sid}/conversation", headers=headers, json={
+            "text": "Who is Maya?", "route": "auto"
+        }).status_code == 200
+        lookup = a.get(f"/api/sessions/{sid}").json()[-1]
+        assert "fictional Recall workspace" in lookup["response"] and lookup["receipt"]["source_ids"] == ["spend-v1"]
         assert key not in a.get("/api/home").text
         old = a.cookies.get("recall")
         assert a.post("/api/logout", headers=headers, json={}).status_code == 200
@@ -46,7 +65,7 @@ def test_private_accounts_and_persistence(tmp_path, monkeypatch):
         }).status_code == 200
         home = a.get("/api/home").json()
         assert home["provider"] == "gemini"
-        assert home["facts"][0]["fact"] == "I like Python"
+        assert "I like Python" in [f["fact"] for f in home["facts"]]
         assert home["sessions"][0]["id"] == sid
         db = connect()
         try:
@@ -106,3 +125,17 @@ def test_cloud_schema_marker_and_persistence(monkeypatch):
     finally:
         db.close()
         database.close()
+
+
+def test_context_selector_is_bounded_and_conservative():
+    from app.context import policy_question, select_facts
+    records = [{"id": str(i), "fact": "Python example " + str(i)} for i in range(10)]
+    records.append({"id": "unrelated", "fact": "I enjoy tennis"})
+    assert len(select_facts("Help me learn Python", records)) == 6
+    assert "unrelated" not in [r["id"] for r in select_facts("Help me learn Python", records)]
+    assert select_facts("Help me learn Python", records, False) == []
+    assert select_facts("hello", records) == []
+    assert policy_question("Who approves spending now?")
+    assert not policy_question("How do I design a travel approval policy?")
+    assert not policy_question("Who approves spend at Google?")
+    assert not policy_question("Who approves spend and travel?")
