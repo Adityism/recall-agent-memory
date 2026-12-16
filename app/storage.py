@@ -42,6 +42,9 @@ class Owner:
 
 
 def connect(path=None):
+    if path is None and os.getenv("TURSO_DATABASE_URL"):
+        from .cloud_db import CloudDB
+        return CloudDB(os.environ["TURSO_DATABASE_URL"], os.environ["TURSO_AUTH_TOKEN"])
     path = path or os.environ.get("MEMORY_DB", "data/memory.db")
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -56,7 +59,8 @@ def migrate(db):
     if version > 1:
         raise ValueError("Database is newer than this release")
     if version == 0:
-        db.execute("PRAGMA journal_mode=WAL")
+        if isinstance(db, sqlite3.Connection):
+            db.execute("PRAGMA journal_mode=WAL")
         db.executescript(Path(__file__).with_name("schema.sql").read_text())
 
 

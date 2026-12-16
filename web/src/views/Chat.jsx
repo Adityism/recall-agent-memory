@@ -20,6 +20,7 @@ import {
 import { date, cap, workflows } from "../lib/format.js";
 import { Icon, Modal } from "../components/Common.jsx";
 import { Suggestions } from "../components/Examples.jsx";
+import { MessageText } from "../components/MessageText.jsx";
 import { Answer } from "../components/Answer.jsx";
 
 function Composer({
@@ -32,6 +33,9 @@ function Composer({
   setDraft,
   workflow,
   setWorkflow,
+  kind,
+  setChatKind,
+  account,
 }) {
   const [settings, show] = useState(false),
     [opts, set] = useState({ fault: "none" });
@@ -39,7 +43,7 @@ function Composer({
   const submit = async (e) => {
     e.preventDefault();
     if (busy || !draft.trim()) return;
-    let ok = await send({ text: draft.trim(), workflow, ...opts });
+    let ok = await send({ text: draft.trim(), workflow, ...(kind === "research" ? {...opts, research: true} : {}) });
     if (ok) {
       setDraft("");
       set({ fault: "none" });
@@ -47,7 +51,7 @@ function Composer({
   };
   return (
     <div className="compose-wrap">
-      {showSuggestions && !draft && !active && !busy && (
+      {kind === "research" && showSuggestions && !draft && !active && !busy && (
         <Suggestions compact pick={prepareExample} />
       )}
       <form onSubmit={submit} className="composer">
@@ -60,9 +64,9 @@ function Composer({
           id="message"
           readOnly={busy}
           rows="2"
-          maxLength={900}
+          maxLength={kind === "research" ? 900 : 8000}
           aria-label="Message"
-          placeholder="Ask about approvals or set a preference…"
+          placeholder={kind === "research" ? "Ask about workplace policies or preferences…" : "Ask anything, or tell Recall what to remember…"}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -71,7 +75,11 @@ function Composer({
           }}
         />
         <div className="row">
-          <div className="workflow">
+          {account && <select className="kind-select" aria-label="Chat mode" value={kind} onChange={(e) => setChatKind(e.target.value)}>
+            <option value="conversation">General chat</option>
+            <option value="research">Verified research</option>
+          </select>}
+          {kind === "research" && <><div className="workflow">
             {workflow === "general" ? <Globe2 /> : <BriefcaseBusiness />}
             <select
               aria-label="Workflow"
@@ -93,7 +101,7 @@ function Composer({
             onClick={() => show(true)}
           >
             <SlidersHorizontal />
-          </Icon>
+          </Icon></>}
           <button
             className="primary send"
             aria-label="Send message"
@@ -105,7 +113,7 @@ function Composer({
       </form>
       <div className="hint row">
         <CalendarDays />
-        Workspace date · {date(clock)}
+        {kind === "research" ? "Workspace date · " + date(clock) : "General model responses are not evidence-verified."}
         <span>Enter to send · Shift + Enter for a new line</span>
       </div>
       {settings && (
@@ -162,6 +170,9 @@ function Chat({
   setWorkflow,
   draft,
   setDraft,
+  kind,
+  setChatKind,
+  connectModel,
 }) {
   const end = useRef(),
     [copied, copy] = useState("");
@@ -175,9 +186,10 @@ function Chat({
           {!messages.length && !busy && (
             <div className="welcome">
               <img alt="" src="/mark.svg" />
-              <h1>What would you like to check?</h1>
-              <p>Ask about approvals or tell Recall how to answer.</p>
-              <Suggestions pick={prepareExample} />
+              <h1>{home.account ? "Hello, " + home.name.split(" ")[0] + "." : "What would you like to check?"}</h1>
+              <p>{kind === "research" ? "Explore a policy, verify evidence, or set a preference." : "What would you like to work on today?"}</p>
+              {kind === "conversation" && home.account && !home.provider && <button className="border" onClick={connectModel}>Connect Gemini or OpenAI</button>}
+              {kind === "research" ? <Suggestions pick={prepareExample} /> : <div className="welcome-actions"><button className="border" onClick={() => setDraft("Help me plan my day.")}>Plan my day</button><button className="border" onClick={() => setDraft("Explain a topic in simple terms.")}>Explore an idea</button><button className="border" onClick={() => setChatKind("research")}>Explore verified research</button></div>}
             </div>
           )}
           {messages.map((m, i) => {
@@ -247,6 +259,7 @@ function Chat({
                             disabled={busy}
                             onClick={() =>
                               send({
+                                research: true,
                                 text: m.text,
                                 workflow: r.plan.workflow,
                                 known_at: r.plan.known,
@@ -301,7 +314,7 @@ function Chat({
                       </div>
                     ) : (
                       <>
-                        <p>{m.response}</p>
+                        <MessageText text={m.response || ""} />
                         {m.response?.includes("style") ||
                         m.response?.includes("Confirm") ? (
                           <button className="link" onClick={() => go("Memory")}>
@@ -335,6 +348,7 @@ function Chat({
           setDraft,
           workflow,
           setWorkflow,
+          kind, setChatKind, account: home.account,
         }}
       />
     </div>

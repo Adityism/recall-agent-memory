@@ -21,3 +21,4 @@ data/
 *.bundle
 .DS_Store
 /START_HERE.html
+*.encryption

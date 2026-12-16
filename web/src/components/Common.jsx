@@ -1,5 +1,5 @@
 import React from "react";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { X, CircleCheck, TriangleAlert, ArrowRight } from "lucide-react";
 import { cap } from "../lib/format.js";
 
@@ -42,7 +42,30 @@ function Modal({ title, close, children }) {
     </dialog>
   );
 }
-function Login({ submit, error, busy, publicDemo, startDemo }) {
+function Login({ submit, error, busy, publicDemo, startDemo, accountMode, accountSubmit }) {
+  const [signup, setSignup] = useState(false);
+  if (accountMode) return (
+    <div className="login account-login">
+      <form className="card stack" onSubmit={(e) => {
+        e.preventDefault();
+        const values = new FormData(e.currentTarget);
+        accountSubmit(signup, Object.fromEntries(values));
+      }}>
+        <Brand />
+        <div>
+          <h1>{signup ? "Create your account" : "Welcome back"}</h1>
+          <p>{signup ? "Your own workspace, conversations and memory." : "Sign in to continue to your workspace."}</p>
+        </div>
+        {signup && <label>Display name<input name="name" autoComplete="name" minLength={2} maxLength={60} required /></label>}
+        <label>Username<input name="username" autoComplete="username" minLength={3} maxLength={32} required /></label>
+        <label>Password<input name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} minLength={10} maxLength={128} required /></label>
+        {signup && <small>Choose a unique password of at least 10 characters. Account recovery is not yet available.</small>}
+        {error && error !== "Sign in to your account." && <p role="alert">{error}</p>}
+        <button className="primary" disabled={busy}>{signup ? "Create account" : "Sign in"} <ArrowRight /></button>
+        <button type="button" className="link" onClick={() => setSignup(!signup)}>{signup ? "Already have an account? Sign in" : "New to Recall? Create an account"}</button>
+      </form>
+    </div>
+  );
   return (
     <div className="login">
       <form

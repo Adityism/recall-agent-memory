@@ -5,8 +5,18 @@ services:
     plan: free
     healthCheckPath: /readyz
     envVars:
-      - key: PUBLIC_DEMO
+      - key: ACCOUNT_MODE
         value: 'yes'
+      - key: PUBLIC_DEMO
+        value: 'no'
+      - key: REQUIRE_CLOUD_DB
+        value: 'yes'
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: RECALL_KEY_ENCRYPTION
+        generateValue: true
       - key: MEMORY_MODE
         value: offline
       - key: COOKIE_SECURE

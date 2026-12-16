@@ -11,14 +11,25 @@ import {
 import { date, cap, styles, workflows } from "../lib/format.js";
 import { Modal } from "../components/Common.jsx";
 
-function Memory({ home, update, busy }) {
+function Memory({ home, update, busy, addFact, deleteFact }) {
   const [edit, set] = useState(null);
+  const [fact, setFact] = useState("");
   const [style, pick] = useState(styles[0]);
   const mem = home.memories.filter((m) => m.status !== "confirmed");
   return (
     <div className="page">
       <h1>Memory</h1>
-      <p>Review the response styles Recall carries across chats.</p>
+      <p>Review what Recall remembers across your conversations.</p>
+      {home.account && <section className="personal-memory stack">
+        <h2>Personal memory</h2>
+        <form className="row" onSubmit={async(e) => {e.preventDefault(); if(await addFact(fact)) setFact("");}}>
+          <input className="grow" value={fact} onChange={(e) => setFact(e.target.value)} maxLength={400} placeholder="Something you want Recall to remember" required />
+          <button className="primary" disabled={busy || !fact.trim()}>Save</button>
+        </form>
+        {home.facts.map((f) => <div key={f.id} className="card row"><span className="grow">{f.fact}</span><button className="icon danger" title="Forget memory" disabled={busy} onClick={() => deleteFact(f.id)}><Trash2 /></button></div>)}
+        {!home.facts.length && <p>No personal memories yet. You can also say “Remember that…” in general chat.</p>}
+        <h2>Response preferences</h2>
+      </section>}
       {!mem.length && (
         <div className="empty">
           <Layers />
